@@ -10,6 +10,25 @@ class Settings(BaseModel):
     reason_timeout: int = Field(ge=5)
 
 
+class ApiToken(BaseModel):
+    slot: int
+    label: str
+    worker_type: str
+    api_key_masked: str
+    base_url: str
+    model_name: str
+    enabled: bool
+
+
+class ApiTokenUpdate(BaseModel):
+    label: str = ""
+    worker_type: str = "codex"
+    api_key: str = ""
+    base_url: str = ""
+    model_name: str = ""
+    enabled: bool = False
+
+
 class Fact(BaseModel):
     id: str
     description: str
@@ -49,6 +68,7 @@ class ProjectMeta(BaseModel):
     status: Literal["active", "stopped", "completed"]
     created_at: str
     reason: ProjectReason | None = None
+    preferred_worker: str | None = None
 
 
 class ProjectSummary(ProjectMeta):
@@ -84,6 +104,7 @@ class CreateProjectRequest(BaseModel):
     origin: str
     goal: str
     hints: list[CreateHintInline] | None = None
+    preferred_worker: str | None = None
 
     @field_validator("title", "origin", "goal")
     @classmethod

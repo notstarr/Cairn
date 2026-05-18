@@ -72,6 +72,7 @@ class DispatcherLoop:
     def run(self, once: bool = False) -> None:
         try:
             self.run_startup_healthchecks()
+            self._register_workers()
             while True:
                 try:
                     if not self._settings_checked:
@@ -285,7 +286,7 @@ class DispatcherLoop:
         return self._dispatch_bootstrap(project, intent)
 
     def _dispatch_reason(self, project: ProjectDetail, export_yaml: str, trigger: str) -> bool:
-        selection = self._select_worker(project.project.id, "reason")
+        selection = self._select_worker(project.project.id, "reason", project.project.preferred_worker)
         worker = selection.worker
         if worker is None:
             self._log_changed(
@@ -349,7 +350,7 @@ class DispatcherLoop:
         return True
 
     def _dispatch_bootstrap(self, project: ProjectDetail, intent: Intent) -> bool:
-        selection = self._select_worker(project.project.id, "bootstrap")
+        selection = self._select_worker(project.project.id, "bootstrap", project.project.preferred_worker)
         worker = selection.worker
         if worker is None:
             self._log_changed(
@@ -407,7 +408,7 @@ class DispatcherLoop:
         return True
 
     def _dispatch_explore(self, project: ProjectDetail, export_yaml: str, intent: Intent) -> bool:
-        selection = self._select_worker(project.project.id, "explore")
+        selection = self._select_worker(project.project.id, "explore", project.project.preferred_worker)
         worker = selection.worker
         if worker is None:
             self._log_changed(
@@ -465,7 +466,7 @@ class DispatcherLoop:
         LOG.info("dispatched explore project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
         return True
 
-    def _select_worker(self, project_id: str, task_type: str) -> WorkerSelection:
+    def _select_worker(self, project_id: str, task_type: str, preferred_worker: str | None = None) -> WorkerSelection:
         now = time.time()
         candidates: list[WorkerConfig] = []
         blocked_busy: list[str] = []
@@ -474,6 +475,8 @@ class DispatcherLoop:
         blocked_task_type: list[str] = []
         running_counts = self._worker_counts()
         for worker in self.config.workers:
+            if preferred_worker is not None and worker.name != preferred_worker:
+                continue
             if task_type not in worker.task_types:
                 blocked_task_type.append(worker.name)
                 continue
@@ -847,3 +850,32 @@ class DispatcherLoop:
         if any(result.ok for result in results):
             return
         raise RuntimeError(format_failure_summary(results))
+
+    def _register_workers(self) -> None:
+        # 1. Load token-based workers from server DB and inject into config
+        try:
+            token_worker_dicts = self.client.fetch_token_workers()
+            token_workers: list[WorkerConfig] = []
+            for wd in token_worker_dicts:
+                try:
+                    wc = WorkerConfig(**wd)
+                    token_workers.append(wc)
+                except Exception as exc:
+                    LOG.warning("skipping invalid token worker name=%s error=%s", wd.get("name"), exc)
+            if token_workers:
+                # When token workers are configured, use ONLY them (ignore static dispatch.yaml workers).
+                # This ensures the UI-configured tokens are the authoritative worker source.
+                self.config.workers = token_workers
+                LOG.info("using %d token-based workers (static workers ignored): %s", len(token_workers), [w.name for w in token_workers])
+            else:
+                LOG.info("no token workers configured, using %d static workers from dispatch.yaml", len(self.config.workers))
+        except Exception as exc:
+            LOG.warning("could not fetch token workers from server: %s", exc)
+
+        # 2. Register final worker list back to server
+        workers = [{"name": w.name, "worker_type": w.type} for w in self.config.workers]
+        result = self.client.register_workers(workers)
+        if result.ok:
+            LOG.info("registered %d workers with server", len(workers))
+        else:
+            LOG.warning("failed to register workers with server: %s", result.text)

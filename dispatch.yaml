@@ -16,7 +16,7 @@ runtime:
   # Per-project worker cap. Prevents one project from monopolizing the whole dispatcher.
   max_project_workers: 4
   # Healthcheck timeout for each worker process before a task is assigned.
-  healthcheck_timeout: 20
+  healthcheck_timeout: 60
   # Prompt set loaded from cairn/src/cairn/dispatcher/prompts/.
   prompt_group: "default"
 

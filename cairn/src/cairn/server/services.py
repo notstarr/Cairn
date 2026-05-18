@@ -201,6 +201,7 @@ def project_meta_from_row(row: sqlite3.Row) -> ProjectMeta:
         status=row["status"],
         created_at=row["created_at"],
         reason=project_reason_from_row(row),
+        preferred_worker=row["preferred_worker"] if "preferred_worker" in row.keys() else None,
     )
 
 

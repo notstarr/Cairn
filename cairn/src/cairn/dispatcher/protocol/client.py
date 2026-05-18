@@ -72,6 +72,14 @@ class CairnClient:
         response.raise_for_status()
         return response.text
 
+    def register_workers(self, workers: list[dict]) -> ApiResult:
+        return self._request_json("PUT", "/dispatch-workers", json={"workers": workers})
+
+    def fetch_token_workers(self) -> list[dict]:
+        response = self._session().get(self._url("/api-tokens/worker-configs"), timeout=self._timeout)
+        response.raise_for_status()
+        return response.json()
+
     def heartbeat(self, project_id: str, intent_id: str, worker: str) -> ApiResult:
         return self._request_json(
             "POST",

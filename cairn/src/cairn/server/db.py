@@ -17,6 +17,20 @@ CREATE TABLE IF NOT EXISTS settings (
 
 INSERT OR IGNORE INTO settings (rowid, intent_timeout, reason_timeout) VALUES (1, 15, 15);
 
+CREATE TABLE IF NOT EXISTS api_tokens (
+    slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 1 AND 3),
+    label TEXT NOT NULL DEFAULT '',
+    worker_type TEXT NOT NULL DEFAULT 'codex',
+    api_key TEXT NOT NULL DEFAULT '',
+    base_url TEXT NOT NULL DEFAULT '',
+    model_name TEXT NOT NULL DEFAULT '',
+    enabled INTEGER NOT NULL DEFAULT 0
+);
+
+INSERT OR IGNORE INTO api_tokens (slot) VALUES (1);
+INSERT OR IGNORE INTO api_tokens (slot) VALUES (2);
+INSERT OR IGNORE INTO api_tokens (slot) VALUES (3);
+
 CREATE TABLE IF NOT EXISTS projects (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
@@ -78,6 +92,12 @@ CREATE TABLE IF NOT EXISTS scoped_counters (
     value INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (project_id, kind)
 );
+
+CREATE TABLE IF NOT EXISTS dispatcher_workers (
+    name TEXT PRIMARY KEY,
+    worker_type TEXT NOT NULL DEFAULT '',
+    registered_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 
@@ -89,6 +109,20 @@ def configure(path: Path) -> None:
     _db_path.parent.mkdir(parents=True, exist_ok=True)
     with get_conn() as conn:
         conn.executescript(SCHEMA)
+        # migrate: add preferred_worker column if not exists
+        cols = {row[1] for row in conn.execute("PRAGMA table_info(projects)").fetchall()}
+        if "preferred_worker" not in cols:
+            conn.execute("ALTER TABLE projects ADD COLUMN preferred_worker TEXT")
+        # migrate: create dispatcher_workers table if not exists
+        tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        if "dispatcher_workers" not in tables:
+            conn.execute("""
+                CREATE TABLE dispatcher_workers (
+                    name TEXT PRIMARY KEY,
+                    worker_type TEXT NOT NULL DEFAULT '',
+                    registered_at TEXT NOT NULL DEFAULT (datetime('now'))
+                )
+            """)
 
 
 @contextmanager

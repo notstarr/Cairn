@@ -274,6 +274,9 @@
       <button @click="showLocalPrefs = true" class="h-7 max-w-40 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition inline-flex items-center shrink-0">
         <span class="truncate block" x-text="actorName()"></span>
       </button>
+      <button @click="loadApiTokens(); showApiTokens = true" class="h-7 w-7 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition inline-flex items-center justify-center shrink-0" title="API Tokens">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25Z"/></svg>
+      </button>
       <button @click="loadSettings(); showSettings = true" class="h-7 w-7 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition inline-flex items-center justify-center shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7 7 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a7 7 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a7 7 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a7 7 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0-3 3 0 0 1 6 0Z"/></svg>
       </button>
@@ -475,6 +478,9 @@
     <div class="flex items-center gap-1.5 ml-1">
       <button @click="showLocalPrefs = true" class="h-7 max-w-40 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition inline-flex items-center shrink-0">
         <span class="truncate block" x-text="actorName()"></span>
+      </button>
+      <button @click="loadApiTokens(); showApiTokens = true" class="h-7 w-7 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition inline-flex items-center justify-center shrink-0" title="API Tokens">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25Z"/></svg>
       </button>
       <button @click="loadSettings(); showSettings = true" class="h-7 w-7 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition inline-flex items-center justify-center shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7 7 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a7 7 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a7 7 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a7 7 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0-3 3 0 0 1 6 0Z"/></svg>
@@ -815,6 +821,15 @@
         </template>
         <p class="text-[11px] text-slate-400">Hint creator uses local actor: <span class="font-medium text-slate-600" x-text="actorName()"></span></p>
       </div>
+      <div x-show="availableWorkers().length > 0">
+        <label class="text-[11px] text-slate-400 mb-1 block font-medium">Preferred Worker (optional)</label>
+        <select x-model="newProject.preferred_worker" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
+          <option value="">— Auto (any available worker) —</option>
+          <template x-for="w in availableWorkers()" :key="w">
+            <option :value="w" x-text="w"></option>
+          </template>
+        </select>
+      </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
       <button @click="showNewProject = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
@@ -981,6 +996,72 @@
   </div>
 </div>
 
+<!-- API Tokens -->
+<div x-show="showApiTokens" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showApiTokens = false">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 p-6 border border-slate-200/60 max-h-[90vh] overflow-y-auto" @click.stop>
+    <h3 class="text-base font-semibold text-slate-700 mb-1">API Tokens</h3>
+    <p class="text-[11px] text-slate-400 mb-4">Configure up to 3 API provider slots. Enable a slot and set a label to make it available as a worker when creating projects.</p>
+    <template x-for="(tok, idx) in apiTokens" :key="tok.slot">
+      <div class="mb-4 p-4 rounded-xl border" :class="tok.enabled ? 'border-brand-200 bg-brand-50/30' : 'border-slate-200 bg-slate-50/30'">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold text-slate-600">Slot <span x-text="tok.slot"></span></span>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <span class="text-[11px] text-slate-500">Enabled</span>
+            <div class="relative">
+              <input type="checkbox" x-model="tok.enabled" class="sr-only">
+              <div class="w-8 h-4 rounded-full transition" :class="tok.enabled ? 'bg-brand-500' : 'bg-slate-300'"></div>
+              <div class="absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white shadow transition-transform" :style="tok.enabled ? 'transform: translateX(16px)' : ''"></div>
+            </div>
+          </label>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <div>
+            <label class="text-[11px] text-slate-400 mb-1 block">Label (worker name)</label>
+            <input x-model="tok.label" placeholder="e.g. GPT-4o" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 mb-1 block">Worker Type</label>
+            <select x-model="tok.worker_type" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
+              <option value="codex">codex (OpenAI-compatible)</option>
+              <option value="claudecode">claudecode</option>
+              <option value="pi">pi</option>
+              <option value="mock">mock</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="text-[11px] text-slate-400 mb-1 block">Base URL</label>
+          <input x-model="tok.base_url" @input="tok.test_url = tok.base_url.replace(/\/+$/, '') + '/models'" placeholder="https://api.openai.com" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+        </div>
+        <div class="grid grid-cols-2 gap-2 mb-3">
+          <div>
+            <label class="text-[11px] text-slate-400 mb-1 block">API Key</label>
+            <input x-model="tok.api_key_input" type="password" :placeholder="tok.api_key_masked || 'sk-...'" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 mb-1 block">Model Name</label>
+            <input x-model="tok.model_name" placeholder="e.g. gpt-4o" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button @click="saveApiToken(idx)" class="px-3 py-1.5 text-xs bg-slate-800 text-white rounded-lg font-medium hover:bg-slate-900 transition">Save</button>
+          <div class="flex-1 min-w-0">
+            <input x-model="tok.test_url" placeholder="Test URL (e.g. https://api.example.com/v1/models)" class="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+          </div>
+          <button @click="testApiToken(idx)" :disabled="apiTokenTesting[idx]" class="px-3 py-1.5 text-xs border border-slate-200 text-slate-600 rounded-lg font-medium hover:bg-slate-50 transition disabled:opacity-40 shrink-0">
+            <span x-show="!apiTokenTesting[idx]">Test</span>
+            <span x-show="apiTokenTesting[idx]">Testing…</span>
+          </button>
+        </div>
+        <div x-show="apiTokenTestResult[idx]" class="mt-1 text-[11px] font-medium" :class="apiTokenTestOk[idx] ? 'text-green-600' : 'text-red-500'" x-text="apiTokenTestResult[idx]"></div>
+      </div>
+    </template>
+    <div class="flex justify-end mt-2">
+      <button @click="showApiTokens = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Close</button>
+    </div>
+  </div>
+</div>
+
 <!-- Settings -->
 <div x-show="showSettings" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showSettings = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-slate-200/60" @click.stop>
@@ -1092,12 +1173,13 @@ function cairnApp() {
     showRenameModal: false,
     showLocalPrefs: false,
     showSettings: false,
+    showApiTokens: false,
     showYamlModal: false,
     exportTab: 'yaml',
     exportProjectId: '',
     showDeleteModal: false,
 
-    newProject: { title: '', origin: '', goal: '', hints: [{ content: '' }] },
+    newProject: { title: '', origin: '', goal: '', hints: [{ content: '' }], preferred_worker: '' },
     intentForm: { description: '' },
     concludeForm: { description: '', intentId: '' },
     completeForm: { description: '' },
@@ -1106,6 +1188,10 @@ function cairnApp() {
     renameForm: { projectId: '', originalTitle: '', title: '' },
     localPrefs: { actor_name: 'Human', layout_mode: 'dagre_tb' },
     settingsForm: { intent_timeout: 5, reason_timeout: 5 },
+    apiTokens: [],
+    apiTokenTesting: [false, false, false],
+    apiTokenTestResult: ['', '', ''],
+    apiTokenTestOk: [false, false, false],
     deleteConfirm: { id: '', title: '' },
     isDeletingProject: false,
     yamlPreviewTitle: '',
@@ -1137,6 +1223,7 @@ function cairnApp() {
       this.loadLocalPrefs();
       await this.loadProjects();
       await this.loadSettings();
+      await this.loadApiTokens();
       this.startPolling();
       window.addEventListener('hashchange', () => this.handleRoute());
       this.handleRoute();
@@ -1578,6 +1665,57 @@ function cairnApp() {
         this.settingsForm.intent_timeout = s.intent_timeout;
         this.settingsForm.reason_timeout = s.reason_timeout;
       } catch(e) { console.error(e); }
+    },
+
+    async loadApiTokens() {
+      try {
+        const tokens = await this.api('GET', '/api-tokens');
+        this.apiTokens = tokens.map(t => ({ ...t, api_key_input: '', test_url: t.base_url ? t.base_url.replace(/\/+$/, '') + '/models' : '' }));
+      } catch(e) { console.error(e); }
+    },
+
+    availableWorkers() {
+      return this.apiTokens.filter(t => t.enabled && t.label).map(t => t.label);
+    },
+
+    async saveApiToken(idx) {
+      const tok = this.apiTokens[idx];
+      try {
+        const body = {
+          label: tok.label,
+          worker_type: tok.worker_type,
+          api_key: tok.api_key_input || tok.api_key_masked,
+          base_url: tok.base_url,
+          model_name: tok.model_name,
+          enabled: tok.enabled,
+        };
+        const updated = await this.api('PUT', `/api-tokens/${tok.slot}`, body);
+        this.apiTokens[idx] = { ...updated, api_key_input: '' };
+        this.showToast(`Slot ${tok.slot} saved`);
+      } catch(e) { this.showToast(e.message, 'error'); }
+    },
+
+    async testApiToken(idx) {
+      const tok = this.apiTokens[idx];
+      this.apiTokenTesting[idx] = true;
+      this.apiTokenTestResult[idx] = '';
+      try {
+        const effectiveTestUrl = tok.test_url || (tok.base_url ? tok.base_url.replace(/\/+$/, '') + '/models' : '');
+        const body = effectiveTestUrl ? { test_url: effectiveTestUrl } : {};
+        const result = await this.api('POST', `/api-tokens/${tok.slot}/test`, body);
+        this.apiTokenTestOk[idx] = result.ok;
+        if (result.ok) {
+          const modelList = result.models && result.models.length > 0 ? ` (${result.models.slice(0,3).join(', ')})` : '';
+          this.apiTokenTestResult[idx] = `✓ OK${modelList}`;
+        } else {
+          this.apiTokenTestResult[idx] = `✗ ${result.message}`;
+        }
+      } catch(e) {
+        this.apiTokenTestOk[idx] = false;
+        this.apiTokenTestResult[idx] = `✗ ${e.message}`;
+      } finally {
+        this.apiTokenTesting[idx] = false;
+      }
     },
 
     async loadProject(id) {
@@ -3263,9 +3401,10 @@ function cairnApp() {
         const body = { title: this.newProject.title, origin: this.newProject.origin, goal: this.newProject.goal };
         const hints = hintContents.map(h => ({ content: h.content.trim(), creator: actor }));
         if (hints.length > 0) body.hints = hints;
+        if (this.newProject.preferred_worker) body.preferred_worker = this.newProject.preferred_worker;
         const data = await this.api('POST', '/projects', body);
         this.showNewProject = false;
-        this.newProject = { title:'', origin:'', goal:'', hints: [{ content:'' }] };
+        this.newProject = { title:'', origin:'', goal:'', hints: [{ content:'' }], preferred_worker: '' };
         await this.loadProjects();
         await this.openProject(data.project.id);
         this.showToast('Project created');
