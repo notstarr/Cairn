@@ -65,7 +65,6 @@ class ManagedProcess:
             if self._returncode is None:
                 self._returncode = 137
             self._done.set()
-        self._done.wait(timeout=0)
         if self._read_error and not self._stderr:
             self._stderr.append(self._read_error)
         return ProcessResult(

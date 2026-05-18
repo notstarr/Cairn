@@ -21,13 +21,7 @@ def _unwrap_wrapped_payload(payload: dict[str, Any]) -> tuple[bool | None, dict[
     return None, None
 
 
-def _is_dict(value: Any) -> bool:
-    return isinstance(value, dict)
-
-
 def _looks_like_reason_data(payload: dict[str, Any]) -> bool:
-    if not isinstance(payload, dict):
-        return False
     keys = set(payload)
     if keys == {"complete"}:
         complete = payload["complete"]
@@ -41,22 +35,20 @@ def _looks_like_reason_data(payload: dict[str, Any]) -> bool:
 
 
 def _looks_like_bootstrap_execute_data(payload: dict[str, Any]) -> bool:
-    if not isinstance(payload, dict) or set(payload) != {"fact", "complete"}:
+    if set(payload) != {"fact", "complete"}:
         return False
-    return _is_dict(payload.get("fact")) and _is_dict(payload.get("complete"))
+    return isinstance(payload.get("fact"), dict) and isinstance(payload.get("complete"), dict)
 
 
 def _looks_like_bootstrap_conclude_data(payload: dict[str, Any]) -> bool:
-    if not isinstance(payload, dict):
-        return False
     keys = set(payload)
     if keys not in ({"fact"}, {"fact", "complete"}):
         return False
-    return _is_dict(payload.get("fact"))
+    return isinstance(payload.get("fact"), dict)
 
 
 def _looks_like_explore_data(payload: dict[str, Any]) -> bool:
-    return isinstance(payload, dict) and set(payload) == {"description"}
+    return set(payload) == {"description"}
 
 
 def validate_reason_payload(

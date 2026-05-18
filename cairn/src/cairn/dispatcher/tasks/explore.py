@@ -112,13 +112,13 @@ def run_explore_task(
         execute = driver.build_execute(worker, prompt, session)
         session = execute.session
         execute_started = time.perf_counter()
-        first = _run_process(
+        first = run_worker_process(
             container_manager,
             container_name,
             worker,
             execute.argv,
             phase="explore_execute",
-            timeout=config.tasks.explore.timeout,
+            timeout_seconds=config.tasks.explore.timeout,
             lease=lease,
             cancellation=cancellation,
         )
@@ -168,7 +168,6 @@ def run_explore_task(
                     config,
                     client,
                     container_manager,
-                    container_name,
                     worker,
                     driver,
                     project.project.id,
@@ -215,7 +214,6 @@ def run_explore_task(
                 config,
                 client,
                 container_manager,
-                container_name,
                 worker,
                 driver,
                 project.project.id,
@@ -250,7 +248,6 @@ def _try_conclude_fallback(
     config: DispatchConfig,
     client: CairnClient,
     container_manager: ContainerManager,
-    container_name: str,
     worker: WorkerConfig,
     driver,
     project_id: str,
@@ -313,13 +310,13 @@ def _try_conclude_fallback(
     conclude_argv = driver.build_conclude(worker, prompt, session)
     LOG.info("starting conclude fallback project=%s intent=%s worker=%s", project_id, intent.id, worker.name)
     conclude_started = time.perf_counter()
-    result = _run_process(
+    result = run_worker_process(
         container_manager,
         container_name,
         worker,
         conclude_argv,
         phase="explore_conclude",
-        timeout=config.tasks.explore.conclude_timeout,
+        timeout_seconds=config.tasks.explore.conclude_timeout,
         lease=lease,
         cancellation=cancellation,
     )
@@ -391,25 +388,3 @@ def _try_conclude_fallback(
         phase_ms=conclude_ms,
     )
 
-
-def _run_process(
-    container_manager: ContainerManager,
-    container_name: str,
-    worker: WorkerConfig,
-    argv: list[str],
-    *,
-    phase: str,
-    timeout: int,
-    lease: HeartbeatLease,
-    cancellation: TaskCancellation,
-):
-    return run_worker_process(
-        container_manager,
-        container_name,
-        worker,
-        argv,
-        phase=phase,
-        timeout_seconds=timeout,
-        lease=lease,
-        cancellation=cancellation,
-    )
