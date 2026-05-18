@@ -16,6 +16,7 @@ from cairn.server.models import (
     ReasonClaimRequest,
     UpdateProjectTitleRequest,
     UpdateProjectStatusRequest,
+    UpdateProjectWorkerRequest,
 )
 from cairn.server.services import (
     build_intents,
@@ -150,6 +151,18 @@ def update_project_title(project_id: str, body: UpdateProjectTitleRequest):
         conn.execute(
             "UPDATE projects SET title = ? WHERE id = ?",
             (body.title, project_id),
+        )
+        updated = conn.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
+        return project_meta_from_row(updated)
+
+
+@router.put("/projects/{project_id}/worker", response_model=ProjectMeta)
+def update_project_worker(project_id: str, body: UpdateProjectWorkerRequest):
+    with get_conn() as conn:
+        get_project_or_404(conn, project_id)
+        conn.execute(
+            "UPDATE projects SET preferred_worker = ? WHERE id = ?",
+            (body.preferred_worker, project_id),
         )
         updated = conn.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
         return project_meta_from_row(updated)

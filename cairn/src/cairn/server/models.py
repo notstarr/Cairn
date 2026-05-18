@@ -244,6 +244,10 @@ class UpdateProjectTitleRequest(BaseModel):
         return text
 
 
+class UpdateProjectWorkerRequest(BaseModel):
+    preferred_worker: str | None = None
+
+
 class ReopenRequest(BaseModel):
     description: str
     creator: str

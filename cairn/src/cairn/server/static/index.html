@@ -239,8 +239,8 @@
     </div>
     <div class="flex-1"></div>
     <div class="flex items-center gap-3 text-[11px] text-slate-400">
-      <span class="inline-flex items-center gap-1.5 shrink-0" title="All projects">
-        <span class="font-medium uppercase tracking-[0.12em] text-slate-400">All</span>
+      <span class="inline-flex items-center gap-1.5 shrink-0" :title="t('allProjects')">
+        <span class="font-medium uppercase tracking-[0.12em] text-slate-400" x-text="t('allProjects')"></span>
         <span class="font-semibold text-slate-600 tabular-nums" x-text="projects.length"></span>
       </span>
       <span class="inline-flex items-center gap-1.5 shrink-0" title="Active projects">
@@ -259,15 +259,15 @@
         @click="stopAllActiveProjects()"
         :disabled="!hasActiveProjects() || isStoppingAllProjects"
         class="h-7 px-2.5 rounded-lg border border-amber-200 text-xs text-amber-700 hover:bg-amber-50 transition inline-flex items-center gap-1.5 shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
-        title="Stop all active projects">
+        :title="t('stopActive')">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
-        <span x-text="isStoppingAllProjects ? 'Stopping...' : 'Stop Active'"></span>
+        <span x-text="isStoppingAllProjects ? t('stopping') : t('stopActive')"></span>
       </button>
     </div>
     <div class="flex items-center gap-1.5">
       <button @click="showNewProject = true" class="h-7 px-2.5 rounded-lg border border-brand-200 text-xs text-brand-600 hover:bg-brand-50 transition inline-flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-        New Project
+        <span x-text="t('newProject')"></span>
       </button>
     </div>
     <div class="flex items-center gap-1.5 ml-1">
@@ -280,6 +280,7 @@
       <button @click="loadSettings(); showSettings = true" class="h-7 w-7 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition inline-flex items-center justify-center shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7 7 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a7 7 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a7 7 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a7 7 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0-3 3 0 0 1 6 0Z"/></svg>
       </button>
+      <button @click="toggleLang()" class="h-7 px-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition inline-flex items-center justify-center shrink-0" x-text="lang === 'en' ? '中文' : 'EN'"></button>
     </div>
   </header>
 
@@ -287,8 +288,8 @@
     <template x-if="projects.length === 0">
       <div class="flex flex-col items-center justify-center h-full text-slate-400">
         <img src="/static/favicon.svg" alt="" class="w-20 h-20 mb-5 opacity-30">
-        <p class="text-lg font-medium text-slate-500">No projects yet</p>
-        <p class="text-sm mt-1">Create a project to start exploring</p>
+        <p class="text-lg font-medium text-slate-500" x-text="t('noProjectsYet')"></p>
+        <p class="text-sm mt-1" x-text="t('createProjectHint')"></p>
       </div>
     </template>
 
@@ -308,8 +309,8 @@
               <button type="button"
                 @click.stop="openRenameProject(p.id, p.title)"
                 class="title-action-button mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400"
-                title="Rename project"
-                :aria-label="`Rename ${p.title}`">
+                :title="t('rename')"
+                :aria-label="`${t('rename')} ${p.title}`">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="m16.862 4.487 1.65-1.65a1.875 1.875 0 1 1 2.652 2.652l-9.193 9.193a4.5 4.5 0 0 1-1.897 1.13L6 17l1.188-4.074a4.5 4.5 0 0 1 1.13-1.897l8.544-8.542Z"/><path d="M19.5 7.125 16.875 4.5"/><path d="M5.25 18.75h13.5"/></svg>
               </button>
             </div>
@@ -363,7 +364,7 @@
               <button type="button" @click.stop="viewProjectYaml(p.id, p.title)"
                 class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M14.25 3H7.5A2.25 2.25 0 0 0 5.25 5.25v13.5A2.25 2.25 0 0 0 7.5 21h9a2.25 2.25 0 0 0 2.25-2.25V8.25L14.25 3Z"/><path d="M14.25 3v5.25h4.5"/><path d="M8.25 12h7.5M8.25 15h5.25"/></svg>
-                Snapshot
+                <span x-text="t('snapshot')"></span>
               </button>
               <template x-if="p.status !== 'completed'">
                 <button type="button" @click.stop="toggleProjectStopById(p.id, p.status)"
@@ -373,20 +374,20 @@
                     : 'border-teal-200 text-teal-600 hover:bg-teal-50'">
                   <svg x-show="p.status === 'active'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
                   <svg x-show="p.status === 'stopped'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg>
-                  <span x-text="p.status === 'active' ? 'Stop' : 'Resume'"></span>
+                  <span x-text="p.status === 'active' ? t('stop') : t('resume')"></span>
                 </button>
               </template>
               <template x-if="p.status === 'completed'">
                 <button type="button" @click.stop="openReopenProject(p.id, p.title)"
                   class="px-2 py-1 rounded-lg border border-sky-200 text-[11px] text-sky-600 hover:bg-sky-50 transition flex items-center gap-1">
                   <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.708"/><path d="M3 3v6h6"/></svg>
-                  Reopen
+                  <span x-text="t('reopen')"></span>
                 </button>
               </template>
               <button type="button" @click.stop="deleteProjectById(p.id, p.title)"
                 class="px-2 py-1 rounded-lg border border-rose-200 text-[11px] text-rose-500 hover:bg-rose-50 hover:text-rose-600 transition flex items-center gap-1">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4.75A1.75 1.75 0 0 1 9.75 3h4.5A1.75 1.75 0 0 1 16 4.75V6"/><path d="M19 6l-.63 11.338A2 2 0 0 1 16.37 19.5H7.63a2 2 0 0 1-1.997-2.162L5 6"/><path d="M10 10.5v5"/><path d="M14 10.5v5"/></svg>
-                Delete
+                <span x-text="t('delete')"></span>
               </button>
             </div>
           </div>
@@ -408,10 +409,11 @@
       <h2 class="text-[15px] font-semibold text-slate-700 truncate" x-text="project.project.title"></h2>
       <button x-show="!replay.active" @click="openRenameProject(project.project.id, project.project.title)"
         class="title-action-button inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400"
-        title="Rename project"
-        :aria-label="`Rename ${project.project.title}`">
+        :title="t('rename')"
+        :aria-label="`${t('rename')} ${project.project.title}`">
         <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="m16.862 4.487 1.65-1.65a1.875 1.875 0 1 1 2.652 2.652l-9.193 9.193a4.5 4.5 0 0 1-1.897 1.13L6 17l1.188-4.074a4.5 4.5 0 0 1 1.13-1.897l8.544-8.542Z"/><path d="M19.5 7.125 16.875 4.5"/><path d="M5.25 18.75h13.5"/></svg>
       </button>
+
       <span class="px-1.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-[0.12em] shrink-0"
         :class="projectStatusBadgeClass(project.project.status)"
         x-text="project.project.status"></span>
@@ -425,7 +427,7 @@
       <template x-if="!replay.active">
         <button @click="startProjectReplay()" class="px-2.5 py-1 rounded-lg border border-violet-200 text-xs text-violet-600 hover:bg-violet-50 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/><path d="M4 5v14"/></svg>
-          Replay
+          <span x-text="t('replay')"></span>
         </button>
       </template>
       <template x-if="replay.active">
@@ -439,18 +441,27 @@
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.708"/><path d="M3 3v6h6"/></svg>
           </button>
           <select x-model="replay.stepMs" @change="updateReplaySpeed()" class="h-6 rounded-md border border-violet-200 bg-white/80 px-1.5 text-[11px] text-violet-700 focus:outline-none focus:ring-2 focus:ring-violet-100">
-            <option value="700">Fast</option>
-            <option value="1100">Normal</option>
-            <option value="1600">Slow</option>
+            <option value="700" x-text="t('replayFast')"></option>
+            <option value="1100" x-text="t('replayNormal')"></option>
+            <option value="1600" x-text="t('replaySlow')"></option>
           </select>
           <button @click="exitProjectReplay()" class="inline-flex h-6 items-center justify-center rounded-md border border-violet-200 bg-white/80 px-2 hover:bg-white transition">
-            Exit
+            <span x-text="t('exit')"></span>
           </button>
         </div>
       </template>
+      <template x-if="!replay.active && availableWorkers().length > 0">
+        <button @click="openWorkerModal(project.project.id, project.project.title, project.project.preferred_worker)"
+          class="px-2.5 py-1 rounded-lg border text-xs transition flex items-center gap-1.5"
+          :class="project.project.preferred_worker ? 'border-brand-200 text-brand-600 hover:bg-brand-50' : 'border-slate-200 text-slate-500 hover:bg-slate-50 hover:text-slate-700'"
+          :title="project.project.preferred_worker ? `Worker: ${project.project.preferred_worker}` : 'Set preferred worker'">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15.75 5.25a3 3 0 0 1 3 3m3 0a6 6 0 0 1-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 0 1 21.75 8.25Z"/></svg>
+          <span x-text="project.project.preferred_worker || 'Worker'"></span>
+        </button>
+      </template>
       <button @click="viewProjectYaml(selectedProjectId, project.project.title)" class="px-2.5 py-1 rounded-lg border border-slate-200 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M14.25 3H7.5A2.25 2.25 0 0 0 5.25 5.25v13.5A2.25 2.25 0 0 0 7.5 21h9a2.25 2.25 0 0 0 2.25-2.25V8.25L14.25 3Z"/><path d="M14.25 3v5.25h4.5"/><path d="M8.25 12h7.5M8.25 15h5.25"/></svg>
-        Snapshot
+        <span x-text="t('snapshot')"></span>
       </button>
       <template x-if="!replay.active && project.project.status !== 'completed'">
         <button @click="toggleProjectStop()"
@@ -460,19 +471,19 @@
             : 'border-teal-200 text-teal-600 hover:bg-teal-50'">
           <svg x-show="project.project.status === 'active'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="M6 6h12v12H6z"/></svg>
           <svg x-show="project.project.status === 'stopped'" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg>
-          <span x-text="project.project.status === 'active' ? 'Stop' : 'Resume'"></span>
+          <span x-text="project.project.status === 'active' ? t('stop') : t('resume')"></span>
         </button>
       </template>
       <template x-if="!replay.active && project.project.status === 'completed'">
         <button @click="openReopenProject(project.project.id, project.project.title)"
           class="px-2.5 py-1 rounded-lg border border-sky-200 text-xs text-sky-600 hover:bg-sky-50 transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.708"/><path d="M3 3v6h6"/></svg>
-          Reopen
+          <span x-text="t('reopen')"></span>
         </button>
       </template>
       <button x-show="!replay.active" @click="deleteProject()" class="px-2.5 py-1 rounded-lg border border-rose-200 text-xs text-rose-500 hover:bg-rose-50 hover:text-rose-600 transition flex items-center gap-1.5">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4.75A1.75 1.75 0 0 1 9.75 3h4.5A1.75 1.75 0 0 1 16 4.75V6"/><path d="M19 6l-.63 11.338A2 2 0 0 1 16.37 19.5H7.63a2 2 0 0 1-1.997-2.162L5 6"/><path d="M10 10.5v5"/><path d="M14 10.5v5"/></svg>
-        Delete
+        <span x-text="t('delete')"></span>
       </button>
     </div>
     <div class="flex items-center gap-1.5 ml-1">
@@ -485,6 +496,7 @@
       <button @click="loadSettings(); showSettings = true" class="h-7 w-7 rounded-lg border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600 transition inline-flex items-center justify-center shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7 7 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a7 7 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a7 7 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a7 7 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.28Z"/><path d="M15 12a3 3 0 1 1-6 0-3 3 0 0 1 6 0Z"/></svg>
       </button>
+      <button @click="toggleLang()" class="h-7 px-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-700 transition inline-flex items-center justify-center shrink-0" x-text="lang === 'en' ? '中文' : 'EN'"></button>
     </div>
   </header>
 
@@ -492,7 +504,7 @@
     <!-- Graph -->
     <div class="flex-1 relative min-w-0">
       <div class="absolute top-3 left-3 z-10 flex items-center gap-1.5">
-        <button @click="fitGraph()" class="h-7 w-7 bg-white/90 backdrop-blur rounded-lg shadow-sm border border-slate-200/60 text-slate-500 hover:text-slate-700 hover:bg-white transition inline-flex items-center justify-center" title="Fit graph" aria-label="Fit graph">
+        <button @click="fitGraph()" class="h-7 w-7 bg-white/90 backdrop-blur rounded-lg shadow-sm border border-slate-200/60 text-slate-500 hover:text-slate-700 hover:bg-white transition inline-flex items-center justify-center" :title="t('fitGraph')" :aria-label="t('fitGraph')">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M16 3h3a2 2 0 0 1 2 2v3"/><path d="M8 21H5a2 2 0 0 1-2-2v-3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
         </button>
         <select x-model="layoutMode" @change="applySelectedLayout()"
@@ -512,11 +524,11 @@
             <div class="flex items-start gap-3">
               <span class="reason-beacon mt-1 shrink-0"></span>
               <div class="min-w-0">
-                <div class="text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-500">Reason Running</div>
+                <div class="text-[10px] font-semibold uppercase tracking-[0.18em] text-sky-500" x-text="t('reasonRunning')"></div>
                 <div class="mt-0.5 text-sm font-semibold text-slate-700 truncate" x-text="project.project.reason.worker"></div>
                 <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                  <span x-show="project.project.reason.trigger" x-text="`Trigger ${project.project.reason.trigger}`"></span>
-                  <span x-text="`Heartbeat ${formatTime(project.project.reason.last_heartbeat_at)}`"></span>
+                  <span x-show="project.project.reason.trigger" x-text="`${t('trigger')} ${project.project.reason.trigger}`"></span>
+                  <span x-text="`${t('heartbeatTime')} ${formatTime(project.project.reason.last_heartbeat_at)}`"></span>
                 </div>
               </div>
             </div>
@@ -538,19 +550,19 @@
           <button @click="openCreateIntent()" :disabled="!canActOnSelectedFacts()"
             class="px-3 py-1.5 bg-white/90 backdrop-blur border border-brand-200 text-brand-600 rounded-lg shadow-sm text-xs font-medium hover:bg-brand-50 transition disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            Intent
+            <span x-text="t('intent')"></span>
           </button>
           <button @click="openCompleteProject()" :disabled="!canActOnSelectedFacts()"
             class="px-3 py-1.5 bg-white/90 backdrop-blur border border-teal-200 text-teal-600 rounded-lg shadow-sm text-xs font-medium hover:bg-teal-50 transition disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
-            Complete
+            <span x-text="t('complete')"></span>
           </button>
         </div>
         <div class="flex gap-1.5" x-show="projectCanWriteHints()">
           <button @click="openHintModal()"
             class="px-3 py-1.5 bg-white/90 backdrop-blur border border-amber-200 text-amber-600 rounded-lg shadow-sm text-xs font-medium hover:bg-amber-50 transition flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547Z"/></svg>
-            Hint
+            <span x-text="t('hint')"></span>
           </button>
         </div>
         <div class="flex gap-1.5" x-show="projectIsActive()">
@@ -562,12 +574,12 @@
           <button @click="releaseSelectedIntent()" :disabled="!selectedReleasableOpenIntentRecord()"
             class="px-3 py-1.5 bg-white/90 backdrop-blur border border-amber-200 text-amber-700 rounded-lg shadow-sm text-xs font-medium hover:bg-amber-50 transition disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 10V7.75A3.75 3.75 0 1 1 16.5 7"/><path d="M7.5 10.5h9A1.5 1.5 0 0 1 18 12v6A1.5 1.5 0 0 1 16.5 19.5h-9A1.5 1.5 0 0 1 6 18v-6A1.5 1.5 0 0 1 7.5 10.5Z"/><path d="M12 14.25v1.5"/></svg>
-            Release
+            <span x-text="t('release')"></span>
           </button>
           <button @click="selectedActionableOpenIntentRecord() && openConclude(selectedActionableOpenIntentRecord())" :disabled="!selectedActionableOpenIntentRecord()"
             class="px-3 py-1.5 bg-white/90 backdrop-blur border border-teal-200 text-teal-600 rounded-lg shadow-sm text-xs font-medium hover:bg-teal-50 transition disabled:opacity-30 disabled:cursor-not-allowed flex items-center gap-1">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.25 3H7.5A2.25 2.25 0 0 0 5.25 5.25v13.5A2.25 2.25 0 0 0 7.5 21h9a2.25 2.25 0 0 0 2.25-2.25V8.25L14.25 3Z"/><path d="M14.25 3v5.25h4.5"/><path d="M9 13.5 10.875 15.375 15 11.25"/></svg>
-            Conclude
+            <span x-text="t('conclude')"></span>
           </button>
         </div>
       </div>
@@ -583,21 +595,21 @@
     <div class="border-l border-slate-200/60 bg-white flex flex-col overflow-hidden shrink-0 relative z-20" :style="{ width: sidePanelWidth + 'px', minWidth: sidePanelWidth + 'px', flexBasis: sidePanelWidth + 'px' }">
       <div class="flex border-b border-slate-100 shrink-0">
         <button @click="sideTab = 'detail'" class="flex-1 px-3 py-2.5 text-xs font-medium transition"
-          :class="sideTab === 'detail' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-600'">Detail</button>
+          :class="sideTab === 'detail' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-600'" x-text="t('detail')"></button>
         <button @click="sideTab = 'hints'" class="flex-1 px-3 py-2.5 text-xs font-medium transition"
           :class="sideTab === 'hints' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-600'">
-          Hints <span class="ml-0.5 text-[10px] opacity-60" x-text="project.hints.length"></span>
+          <span x-text="t('hints')"></span> <span class="ml-0.5 text-[10px] opacity-60" x-text="project.hints.length"></span>
         </button>
         <button @click="sideTab = 'log'" class="flex-1 px-3 py-2.5 text-xs font-medium transition"
-          :class="sideTab === 'log' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-600'">Log</button>
+          :class="sideTab === 'log' ? 'text-brand-600 border-b-2 border-brand-500' : 'text-slate-400 hover:text-slate-600'" x-text="t('log')"></button>
       </div>
 
       <!-- Detail -->
       <div x-show="sideTab === 'detail'" class="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50/40">
         <template x-if="!selectedNode">
           <div class="rounded-2xl border border-dashed border-slate-200 bg-white/80 px-5 py-10 text-center shadow-sm">
-            <p class="text-sm text-slate-400">Click a node or edge</p>
-            <p class="text-xs text-slate-300 mt-1">Shift+click for multi-select</p>
+            <p class="text-sm text-slate-400" x-text="t('clickNode')"></p>
+            <p class="text-xs text-slate-300 mt-1" x-text="t('shiftClick')"></p>
           </div>
         </template>
         <template x-if="selectedNode && selectedNode.type === 'fact' && selectedFacts.length > 1">
@@ -613,10 +625,10 @@
                           'bg-rose-50 text-rose-600': fact.id === 'goal',
                           'bg-brand-50 text-brand-700': fact.id !== 'origin' && fact.id !== 'goal'
                         }" x-text="fact.id"></span>
-                      <span class="text-[11px] text-slate-400 uppercase tracking-wider">Fact</span>
+                      <span class="text-[11px] text-slate-400 uppercase tracking-wider" x-text="t('fact')"></span>
                     </div>
                     <button type="button" @click="removeFactSelection(fact.id)"
-                      class="text-[11px] text-slate-400 hover:text-slate-600 transition">Remove</button>
+                      class="text-[11px] text-slate-400 hover:text-slate-600 transition" x-text="t('remove')"></button>
                   </div>
                 </div>
                 <div class="p-4 space-y-3">
@@ -647,7 +659,7 @@
                     'bg-rose-50 text-rose-600': selectedFactId() === 'goal',
                     'bg-brand-50 text-brand-700': selectedFactId() !== 'origin' && selectedFactId() !== 'goal'
                   }" x-text="selectedFactId()"></span>
-                <span class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Fact</span>
+                <span class="text-[11px] text-slate-400 font-medium uppercase tracking-wider" x-text="t('fact')"></span>
               </div>
             </div>
             <div class="p-4 space-y-4">
@@ -656,30 +668,30 @@
                 <template x-if="selectedFactId() === 'origin'">
                   <div class="pt-4 border-t border-slate-100">
                     <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-3">Origin</p>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Role</span><span class="text-slate-600 text-right break-words">Project starting point</span></div>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('role')"></span><span class="text-slate-600 text-right break-words" x-text="t('projectStartingPoint')"></span></div>
                   </div>
                 </template>
                 <template x-if="selectedFactId() === 'goal'">
                   <div class="pt-4 border-t border-slate-100 space-y-3">
                     <p class="text-[10px] font-semibold text-rose-500 uppercase tracking-widest">Goal</p>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Role</span><span class="text-slate-600 text-right break-words">Project target fact</span></div>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('role')"></span><span class="text-slate-600 text-right break-words" x-text="t('projectTargetFact')"></span></div>
                     <template x-if="selectedFactProducingIntent()">
                       <div class="pt-1 space-y-3">
-                        <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Completed By</span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().id"></span></div>
-                        <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Worker</span><span class="text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().worker || '—'"></span></div>
-                        <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Concluded</span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedFactProducingIntent().concluded_at || selectedFactProducingIntent().created_at)"></span></div>
+                        <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('completedBy')"></span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().id"></span></div>
+                        <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('worker')"></span><span class="text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().worker || '—'"></span></div>
+                        <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('concludedLabel')"></span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedFactProducingIntent().concluded_at || selectedFactProducingIntent().created_at)"></span></div>
                       </div>
                     </template>
                   </div>
                 </template>
                 <template x-if="selectedFactId() !== 'origin' && selectedFactId() !== 'goal' && selectedFactProducingIntent()">
                   <div class="pt-4 border-t border-slate-100 space-y-3">
-                    <p class="text-[10px] font-semibold text-brand-500 uppercase tracking-widest">Produced By</p>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Intent</span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().id"></span></div>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">From</span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().from.join(', ')"></span></div>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Creator</span><span class="text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().creator"></span></div>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Worker</span><span class="text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().worker || '—'"></span></div>
-                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Concluded</span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedFactProducingIntent().concluded_at || selectedFactProducingIntent().created_at)"></span></div>
+                    <p class="text-[10px] font-semibold text-brand-500 uppercase tracking-widest" x-text="t('producedBy')"></p>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('tlIntent')"></span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().id"></span></div>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('from')"></span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().from.join(', ')"></span></div>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('creator')"></span><span class="text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().creator"></span></div>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('worker')"></span><span class="text-slate-600 text-right break-all" x-text="selectedFactProducingIntent().worker || '—'"></span></div>
+                    <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('concludedLabel')"></span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedFactProducingIntent().concluded_at || selectedFactProducingIntent().created_at)"></span></div>
                   </div>
                 </template>
               </div>
@@ -697,14 +709,14 @@
             <div class="p-4 space-y-4">
               <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words" x-text="selectedIntentRecord().description"></p>
               <div class="pt-4 border-t border-slate-100 space-y-3 text-xs">
-                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">From</span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedIntentRecord().from.join(', ')"></span></div>
-                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">To</span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedIntentRecord().to || '—'"></span></div>
-                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Creator</span><span class="text-slate-600 text-right break-all" x-text="selectedIntentRecord().creator"></span></div>
-                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Worker</span><span class="text-slate-600 text-right break-all" x-text="selectedIntentRecord().worker || '—'"></span></div>
-                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Heartbeat</span><span class="text-slate-600 text-right break-words" x-text="selectedIntentRecord().last_heartbeat_at ? formatTime(selectedIntentRecord().last_heartbeat_at) : '—'"></span></div>
-                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Created</span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedIntentRecord().created_at)"></span></div>
+                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('from')"></span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedIntentRecord().from.join(', ')"></span></div>
+                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('to')"></span><span class="font-mono text-slate-600 text-right break-all" x-text="selectedIntentRecord().to || '—'"></span></div>
+                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('creator')"></span><span class="text-slate-600 text-right break-all" x-text="selectedIntentRecord().creator"></span></div>
+                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('worker')"></span><span class="text-slate-600 text-right break-all" x-text="selectedIntentRecord().worker || '—'"></span></div>
+                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('heartbeatTime')"></span><span class="text-slate-600 text-right break-words" x-text="selectedIntentRecord().last_heartbeat_at ? formatTime(selectedIntentRecord().last_heartbeat_at) : '—'"></span></div>
+                <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('created')"></span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedIntentRecord().created_at)"></span></div>
                 <template x-if="selectedIntentRecord().concluded_at">
-                  <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0">Concluded</span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedIntentRecord().concluded_at)"></span></div>
+                  <div class="flex items-start justify-between gap-3"><span class="text-slate-400 shrink-0" x-text="t('concludedLabel')"></span><span class="text-slate-600 text-right break-words" x-text="formatTime(selectedIntentRecord().concluded_at)"></span></div>
                 </template>
               </div>
             </div>
@@ -716,7 +728,7 @@
       <div x-show="sideTab === 'hints'" class="flex-1 overflow-y-auto p-4 space-y-3 bg-amber-50/25">
         <template x-if="project.hints.length === 0">
           <div class="rounded-2xl border border-dashed border-amber-200 bg-white/80 px-5 py-10 text-center shadow-sm">
-            <p class="text-sm text-slate-300">No hints yet</p>
+            <p class="text-sm text-slate-300" x-text="t('noHintsYet')"></p>
           </div>
         </template>
         <template x-for="h in project.hints" :key="h.id">
@@ -745,7 +757,7 @@
             <div class="space-y-2.5">
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-3 text-[11px]">
-                  <span class="text-slate-400">Sequence</span>
+                  <span class="text-slate-400" x-text="t('sequence')"></span>
                   <span class="font-mono text-slate-600" x-text="selectedTimelineSummary().sequenceLabel"></span>
                 </div>
                 <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -754,7 +766,7 @@
               </div>
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-3 text-[11px]">
-                  <span class="text-slate-400">Time Span</span>
+                  <span class="text-slate-400" x-text="t('timeSpan')"></span>
                   <span class="font-mono text-slate-600 text-right" x-text="selectedTimelineSummary().timeLabel"></span>
                 </div>
                 <div class="h-1.5 rounded-full bg-slate-100 overflow-hidden">
@@ -765,7 +777,7 @@
           </section>
         </template>
         <template x-if="timelineEvents().length === 0">
-          <p class="text-sm text-slate-300 text-center mt-12">No activity yet</p>
+          <p class="text-sm text-slate-300 text-center mt-12" x-text="t('noActivityYet')"></p>
         </template>
         <template x-for="entry in timelineEvents()" :key="entry.id">
           <div class="flex items-stretch gap-3" :id="timelineEntryDomId(entry.id)">
@@ -802,29 +814,29 @@
 <!-- New Project -->
 <div x-show="showNewProject" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showNewProject = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-4">New Project</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-4" x-text="t('newProjectTitle')"></h3>
     <div class="space-y-3">
-      <input x-model="newProject.title" placeholder="Project title" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
-      <textarea x-model="newProject.origin" placeholder="Origin — starting point" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
-      <textarea x-model="newProject.goal" placeholder="Goal — what to achieve" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <input x-model="newProject.title" :placeholder="t('projectTitle')" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+      <textarea x-model="newProject.origin" :placeholder="t('originPlaceholder')" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <textarea x-model="newProject.goal" :placeholder="t('goalPlaceholder')" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
 
       <div>
         <div class="flex items-center justify-between mb-2">
-          <span class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Hints (optional)</span>
-          <button type="button" @click="newProject.hints.push({ content: '' })" class="text-[11px] text-brand-500 hover:text-brand-600 font-medium">+ Add</button>
+          <span class="text-[11px] text-slate-400 font-medium uppercase tracking-wider" x-text="t('hintsOptional')"></span>
+          <button type="button" @click="newProject.hints.push({ content: '' })" class="text-[11px] text-brand-500 hover:text-brand-600 font-medium">+ <span x-text="t('add')"></span></button>
         </div>
         <template x-for="(hint, idx) in newProject.hints" :key="idx">
           <div class="flex gap-2 mb-2">
-            <input x-model="hint.content" placeholder="Hint content" class="flex-1 px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+            <input x-model="hint.content" :placeholder="t('hintContent')" class="flex-1 px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
             <button type="button" @click="newProject.hints.splice(idx, 1)" x-show="newProject.hints.length > 1" class="px-2 text-slate-300 hover:text-red-400 transition text-sm">&times;</button>
           </div>
         </template>
-        <p class="text-[11px] text-slate-400">Hint creator uses local actor: <span class="font-medium text-slate-600" x-text="actorName()"></span></p>
+        <p class="text-[11px] text-slate-400"><span x-text="t('hintCreatorNote')"></span> <span class="font-medium text-slate-600" x-text="actorName()"></span></p>
       </div>
       <div x-show="availableWorkers().length > 0">
-        <label class="text-[11px] text-slate-400 mb-1 block font-medium">Preferred Worker (optional)</label>
+        <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('preferredWorkerOptional')"></label>
         <select x-model="newProject.preferred_worker" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
-          <option value="">— Auto (any available worker) —</option>
+          <option value="" x-text="t('autoWorker')"></option>
           <template x-for="w in availableWorkers()" :key="w">
             <option :value="w" x-text="w"></option>
           </template>
@@ -832,9 +844,9 @@
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showNewProject = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showNewProject = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="createProject()" :disabled="!newProject.title || !newProject.origin || !newProject.goal"
-        class="px-5 py-2 text-sm bg-brand-500 text-white rounded-xl font-medium hover:bg-brand-600 transition disabled:opacity-30 shadow-sm shadow-brand-200">Create</button>
+        class="px-5 py-2 text-sm bg-brand-500 text-white rounded-xl font-medium hover:bg-brand-600 transition disabled:opacity-30 shadow-sm shadow-brand-200" x-text="t('create')"></button>
     </div>
   </div>
 </div>
@@ -842,9 +854,9 @@
 <!-- Create Intent -->
 <div x-show="showIntentModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showIntentModal = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-1">New Intent</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('newIntentTitle')"></h3>
     <div class="mb-4">
-      <label class="text-[11px] text-slate-400 mb-1 block font-medium">From facts</label>
+      <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('fromFacts')"></label>
       <div class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 min-h-[42px] flex flex-wrap gap-1.5 items-center">
         <template x-for="fid in selectedFacts" :key="`intent-from-${fid}`">
           <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-600" x-text="fid"></span>
@@ -852,17 +864,17 @@
       </div>
     </div>
     <div class="space-y-3">
-      <textarea x-model="intentForm.description" placeholder="What will you explore?" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <textarea x-model="intentForm.description" :placeholder="t('whatExplore')" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
       <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-500">
-        Actor: <span class="font-medium text-slate-700" x-text="actorName()"></span>
+        <span x-text="t('actor')"></span>: <span class="font-medium text-slate-700" x-text="actorName()"></span>
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showIntentModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showIntentModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="createIntent(false)" :disabled="!intentForm.description"
-        class="px-5 py-2 text-sm border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition disabled:opacity-30">Declare</button>
+        class="px-5 py-2 text-sm border border-slate-200 text-slate-600 rounded-xl font-medium hover:bg-slate-50 transition disabled:opacity-30" x-text="t('declare')"></button>
       <button @click="createIntent(true)" :disabled="!intentForm.description"
-        class="px-5 py-2 text-sm bg-brand-500 text-white rounded-xl font-medium hover:bg-brand-600 transition disabled:opacity-30 shadow-sm shadow-brand-200">Declare &amp; Claim</button>
+        class="px-5 py-2 text-sm bg-brand-500 text-white rounded-xl font-medium hover:bg-brand-600 transition disabled:opacity-30 shadow-sm shadow-brand-200" x-text="t('declareAndClaim')"></button>
     </div>
   </div>
 </div>
@@ -870,18 +882,18 @@
 <!-- Conclude -->
 <div x-show="showConcludeModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showConcludeModal = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-1">Conclude Intent</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('concludeIntentTitle')"></h3>
     <p class="text-xs text-slate-400 mb-4 font-mono" x-text="concludeForm.intentId"></p>
     <div class="space-y-3">
-      <textarea x-model="concludeForm.description" placeholder="What did you find? (new fact)" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <textarea x-model="concludeForm.description" :placeholder="t('whatFound')" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
       <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-500">
-        Actor: <span class="font-medium text-slate-700" x-text="actorName()"></span>
+        <span x-text="t('actor')"></span>: <span class="font-medium text-slate-700" x-text="actorName()"></span>
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showConcludeModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showConcludeModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="concludeIntent()" :disabled="!concludeForm.description"
-        class="px-5 py-2 text-sm bg-teal-500 text-white rounded-xl font-medium hover:bg-teal-600 transition disabled:opacity-30 shadow-sm shadow-teal-200">Conclude</button>
+        class="px-5 py-2 text-sm bg-teal-500 text-white rounded-xl font-medium hover:bg-teal-600 transition disabled:opacity-30 shadow-sm shadow-teal-200" x-text="t('conclude')"></button>
     </div>
   </div>
 </div>
@@ -889,26 +901,26 @@
 <!-- Complete Project -->
 <div x-show="showCompleteModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showCompleteModal = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-1">Complete Project</h3>
-    <p class="text-xs text-slate-400 mb-4">Mark project as completed</p>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('completeProjectTitle')"></h3>
+    <p class="text-xs text-slate-400 mb-4" x-text="t('markCompleted')"></p>
     <div class="space-y-3">
       <div>
-        <label class="text-[11px] text-slate-400 mb-1 block font-medium">From facts</label>
+        <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('fromFacts')"></label>
         <div class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 min-h-[42px] flex flex-wrap gap-1.5 items-center">
           <template x-for="fid in selectedFacts" :key="`complete-from-${fid}`">
             <span class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-mono text-slate-600" x-text="fid"></span>
           </template>
         </div>
       </div>
-      <textarea x-model="completeForm.description" placeholder="Why is the goal met?" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <textarea x-model="completeForm.description" :placeholder="t('whyGoalMet')" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
       <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-500">
-        Actor: <span class="font-medium text-slate-700" x-text="actorName()"></span>
+        <span x-text="t('actor')"></span>: <span class="font-medium text-slate-700" x-text="actorName()"></span>
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showCompleteModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showCompleteModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="completeProject()" :disabled="selectedFacts.length === 0 || !completeForm.description"
-        class="px-5 py-2 text-sm bg-teal-500 text-white rounded-xl font-medium hover:bg-teal-600 transition disabled:opacity-30 shadow-sm shadow-teal-200">Complete</button>
+        class="px-5 py-2 text-sm bg-teal-500 text-white rounded-xl font-medium hover:bg-teal-600 transition disabled:opacity-30 shadow-sm shadow-teal-200" x-text="t('complete')"></button>
     </div>
   </div>
 </div>
@@ -916,17 +928,17 @@
 <!-- Hint -->
 <div x-show="showHintModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showHintModal = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-4">Add Hint</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-4" x-text="t('addHint')"></h3>
     <div class="space-y-3">
-      <textarea x-model="hintForm.content" placeholder="Strategy advice or note..." rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <textarea x-model="hintForm.content" :placeholder="t('strategyAdvice')" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
       <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-500">
-        Actor: <span class="font-medium text-slate-700" x-text="actorName()"></span>
+        <span x-text="t('actor')"></span>: <span class="font-medium text-slate-700" x-text="actorName()"></span>
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showHintModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showHintModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="addHint()" :disabled="!hintForm.content"
-        class="px-5 py-2 text-sm bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition disabled:opacity-30 shadow-sm shadow-amber-200">Add</button>
+        class="px-5 py-2 text-sm bg-amber-500 text-white rounded-xl font-medium hover:bg-amber-600 transition disabled:opacity-30 shadow-sm shadow-amber-200" x-text="t('add')"></button>
     </div>
 </div>
 </div>
@@ -934,18 +946,18 @@
 <!-- Reopen -->
 <div x-show="showReopenModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showReopenModal = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-1">Reopen Project</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('reopenProjectTitle')"></h3>
     <p class="text-xs text-slate-400 mb-4" x-text="projectLabel(reopenForm.projectId, reopenForm.projectTitle)"></p>
     <div class="space-y-3">
-      <textarea x-model="reopenForm.description" placeholder="Why is this project not actually complete?" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
+      <textarea x-model="reopenForm.description" :placeholder="t('reopenNote')" rows="3" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300"></textarea>
       <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-500">
-        Actor: <span class="font-medium text-slate-700" x-text="actorName()"></span>
+        <span x-text="t('actor')"></span>: <span class="font-medium text-slate-700" x-text="actorName()"></span>
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showReopenModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showReopenModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="reopenProject()" :disabled="!reopenForm.projectId || !reopenForm.description"
-        class="px-5 py-2 text-sm bg-sky-500 text-white rounded-xl font-medium hover:bg-sky-600 transition disabled:opacity-30 shadow-sm shadow-sky-200">Reopen</button>
+        class="px-5 py-2 text-sm bg-sky-500 text-white rounded-xl font-medium hover:bg-sky-600 transition disabled:opacity-30 shadow-sm shadow-sky-200" x-text="t('reopen')"></button>
     </div>
   </div>
 </div>
@@ -953,16 +965,38 @@
 <!-- Rename Project -->
 <div x-show="showRenameModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showRenameModal = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-1">Rename Project</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('renameProject')"></h3>
     <p class="text-xs text-slate-400 mb-4" x-text="projectLabel(renameForm.projectId, renameForm.originalTitle)"></p>
     <div class="space-y-3">
-      <input x-ref="renameTitleInput" x-model="renameForm.title" @keydown.enter.prevent="renameProject()" placeholder="Project title" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
-      <p class="text-[11px] text-slate-400">This only changes the project title and is allowed in any project status.</p>
+      <input x-ref="renameTitleInput" x-model="renameForm.title" @keydown.enter.prevent="renameProject()" :placeholder="t('projectTitle')" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+      <p class="text-[11px] text-slate-400" x-text="t('renameNote')"></p>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showRenameModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Cancel</button>
+      <button @click="showRenameModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
       <button @click="renameProject()" :disabled="!renameForm.projectId || !renameForm.title"
-        class="px-5 py-2 text-sm bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-900 transition disabled:opacity-30 shadow-sm">Save</button>
+        class="px-5 py-2 text-sm bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-900 transition disabled:opacity-30 shadow-sm" x-text="t('save')"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Worker -->
+<div x-show="showWorkerModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showWorkerModal = false">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 border border-slate-200/60" @click.stop>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('changeWorker')"></h3>
+    <p class="text-xs text-slate-400 mb-4" x-text="projectLabel(workerForm.projectId, workerForm.projectTitle)"></p>
+    <div class="space-y-3">
+      <select x-model="workerForm.preferred_worker" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
+        <option value="" x-text="t('autoWorker')"></option>
+        <template x-for="w in availableWorkers()" :key="w">
+          <option :value="w" x-text="w"></option>
+        </template>
+      </select>
+      <p class="text-[11px] text-slate-400" x-text="t('changeWorkerNote')"></p>
+    </div>
+    <div class="flex justify-end gap-2 mt-5">
+      <button @click="showWorkerModal = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
+      <button @click="updateProjectWorker()" :disabled="!workerForm.projectId"
+        class="px-5 py-2 text-sm bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-900 transition disabled:opacity-30 shadow-sm" x-text="t('save')"></button>
     </div>
   </div>
 </div>
@@ -970,14 +1004,14 @@
 <!-- Local Preferences -->
 <div x-show="showLocalPrefs" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showLocalPrefs = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-4">Local Preferences</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-4" x-text="t('localPreferences')"></h3>
     <div class="space-y-4">
       <div>
-        <label class="text-[11px] text-slate-400 mb-1 block font-medium">Actor</label>
-        <input x-model="localPrefs.actor_name" placeholder="Your name" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
+        <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('actorName')"></label>
+        <input x-model="localPrefs.actor_name" :placeholder="t('actorName')" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
       </div>
       <div>
-        <label class="text-[11px] text-slate-400 mb-1 block font-medium">Default layout</label>
+        <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('graphLayout')"></label>
         <select x-model="localPrefs.layout_mode" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
           <option value="dagre_tb">Dagre ↓</option>
           <option value="dagre_lr">Dagre →</option>
@@ -987,11 +1021,11 @@
           <option value="elk_lr">ELK →</option>
         </select>
       </div>
-      <p class="text-[11px] text-slate-400">Stored only in this browser.</p>
+      <p class="text-[11px] text-slate-400" x-text="t('enableSlotNote')"></p>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showLocalPrefs = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Close</button>
-      <button @click="saveLocalSettings()" class="px-4 py-2 text-sm bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-900 transition shadow-sm">Save Local</button>
+      <button @click="showLocalPrefs = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
+      <button @click="saveLocalSettings()" class="px-4 py-2 text-sm bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-900 transition shadow-sm" x-text="t('saveSettings')"></button>
     </div>
   </div>
 </div>
@@ -999,14 +1033,14 @@
 <!-- API Tokens -->
 <div x-show="showApiTokens" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showApiTokens = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl mx-4 p-6 border border-slate-200/60 max-h-[90vh] overflow-y-auto" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-1">API Tokens</h3>
-    <p class="text-[11px] text-slate-400 mb-4">Configure up to 3 API provider slots. Enable a slot and set a label to make it available as a worker when creating projects.</p>
+    <h3 class="text-base font-semibold text-slate-700 mb-1" x-text="t('apiTokens')"></h3>
+    <p class="text-[11px] text-slate-400 mb-4" x-text="t('configureApiTokens')"></p>
     <template x-for="(tok, idx) in apiTokens" :key="tok.slot">
       <div class="mb-4 p-4 rounded-xl border" :class="tok.enabled ? 'border-brand-200 bg-brand-50/30' : 'border-slate-200 bg-slate-50/30'">
         <div class="flex items-center justify-between mb-3">
-          <span class="text-xs font-semibold text-slate-600">Slot <span x-text="tok.slot"></span></span>
+          <span class="text-xs font-semibold text-slate-600"><span x-text="t('slot')"></span> <span x-text="tok.slot"></span></span>
           <label class="flex items-center gap-2 cursor-pointer">
-            <span class="text-[11px] text-slate-500">Enabled</span>
+            <span class="text-[11px] text-slate-500" x-text="t('enabled')"></span>
             <div class="relative">
               <input type="checkbox" x-model="tok.enabled" class="sr-only">
               <div class="w-8 h-4 rounded-full transition" :class="tok.enabled ? 'bg-brand-500' : 'bg-slate-300'"></div>
@@ -1016,11 +1050,11 @@
         </div>
         <div class="grid grid-cols-2 gap-2 mb-2">
           <div>
-            <label class="text-[11px] text-slate-400 mb-1 block">Label (worker name)</label>
+            <label class="text-[11px] text-slate-400 mb-1 block" x-text="t('label')"></label>
             <input x-model="tok.label" placeholder="e.g. GPT-4o" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
           </div>
           <div>
-            <label class="text-[11px] text-slate-400 mb-1 block">Worker Type</label>
+            <label class="text-[11px] text-slate-400 mb-1 block" x-text="t('workerType')"></label>
             <select x-model="tok.worker_type" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
               <option value="codex">codex (OpenAI-compatible)</option>
               <option value="claudecode">claudecode</option>
@@ -1030,26 +1064,26 @@
           </div>
         </div>
         <div class="mb-2">
-          <label class="text-[11px] text-slate-400 mb-1 block">Base URL</label>
+          <label class="text-[11px] text-slate-400 mb-1 block" x-text="t('baseUrl')"></label>
           <input x-model="tok.base_url" @input="tok.test_url = tok.base_url.replace(/\/+$/, '') + '/models'" placeholder="https://api.openai.com" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
         </div>
         <div class="grid grid-cols-2 gap-2 mb-3">
           <div>
-            <label class="text-[11px] text-slate-400 mb-1 block">API Key</label>
+            <label class="text-[11px] text-slate-400 mb-1 block" x-text="t('apiKey')"></label>
             <input x-model="tok.api_key_input" type="password" :placeholder="tok.api_key_masked || 'sk-...'" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
           </div>
           <div>
-            <label class="text-[11px] text-slate-400 mb-1 block">Model Name</label>
+            <label class="text-[11px] text-slate-400 mb-1 block" x-text="t('modelName')"></label>
             <input x-model="tok.model_name" placeholder="e.g. gpt-4o" class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
           </div>
         </div>
         <div class="flex items-center gap-2">
-          <button @click="saveApiToken(idx)" class="px-3 py-1.5 text-xs bg-slate-800 text-white rounded-lg font-medium hover:bg-slate-900 transition">Save</button>
+          <button @click="saveApiToken(idx)" class="px-3 py-1.5 text-xs bg-slate-800 text-white rounded-lg font-medium hover:bg-slate-900 transition" x-text="t('save')"></button>
           <div class="flex-1 min-w-0">
             <input x-model="tok.test_url" placeholder="Test URL (e.g. https://api.example.com/v1/models)" class="w-full px-2 py-1.5 border border-slate-200 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition placeholder:text-slate-300">
           </div>
           <button @click="testApiToken(idx)" :disabled="apiTokenTesting[idx]" class="px-3 py-1.5 text-xs border border-slate-200 text-slate-600 rounded-lg font-medium hover:bg-slate-50 transition disabled:opacity-40 shrink-0">
-            <span x-show="!apiTokenTesting[idx]">Test</span>
+            <span x-show="!apiTokenTesting[idx]" x-text="t('test')"></span>
             <span x-show="apiTokenTesting[idx]">Testing…</span>
           </button>
         </div>
@@ -1057,7 +1091,7 @@
       </div>
     </template>
     <div class="flex justify-end mt-2">
-      <button @click="showApiTokens = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Close</button>
+      <button @click="showApiTokens = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
     </div>
   </div>
 </div>
@@ -1065,19 +1099,19 @@
 <!-- Settings -->
 <div x-show="showSettings" x-cloak class="fixed inset-0 z-50 flex items-center justify-center overlay" @click.self="showSettings = false">
   <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6 border border-slate-200/60" @click.stop>
-    <h3 class="text-base font-semibold text-slate-700 mb-4">Server Settings</h3>
+    <h3 class="text-base font-semibold text-slate-700 mb-4" x-text="t('settings')"></h3>
     <div>
-      <label class="text-[11px] text-slate-400 mb-1 block font-medium">Intent timeout (seconds)</label>
+      <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('intentTimeout')"></label>
       <input type="number" x-model.number="settingsForm.intent_timeout" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
     </div>
     <div class="mt-4">
-      <label class="text-[11px] text-slate-400 mb-1 block font-medium">Reason timeout (seconds)</label>
+      <label class="text-[11px] text-slate-400 mb-1 block font-medium" x-text="t('reasonTimeout')"></label>
       <input type="number" x-model.number="settingsForm.reason_timeout" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-400 transition">
-      <p class="text-[11px] text-slate-400 mt-2">Shared backend configuration.</p>
+      <p class="text-[11px] text-slate-400 mt-2" x-text="t('enableSlotNote')"></p>
     </div>
     <div class="flex justify-end gap-2 mt-5">
-      <button @click="showSettings = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition">Close</button>
-      <button @click="saveServerSettings()" class="px-4 py-2 text-sm bg-brand-500 text-white rounded-xl font-medium hover:bg-brand-600 transition shadow-sm shadow-brand-200">Save Server</button>
+      <button @click="showSettings = false" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition" x-text="t('cancel')"></button>
+      <button @click="saveServerSettings()" class="px-4 py-2 text-sm bg-brand-500 text-white rounded-xl font-medium hover:bg-brand-600 transition shadow-sm shadow-brand-200" x-text="t('saveSettings')"></button>
     </div>
   </div>
 </div>
@@ -1116,18 +1150,18 @@
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4.75A1.75 1.75 0 0 1 9.75 3h4.5A1.75 1.75 0 0 1 16 4.75V6"/><path d="M19 6l-.63 11.338A2 2 0 0 1 16.37 19.5H7.63a2 2 0 0 1-1.997-2.162L5 6"/><path d="M10 10.5v5"/><path d="M14 10.5v5"/></svg>
       </div>
       <div class="min-w-0 flex-1">
-        <h3 class="text-base font-semibold text-slate-700">Delete Project</h3>
+        <h3 class="text-base font-semibold text-slate-700" x-text="t('deleteProjectTitle')"></h3>
         <p class="text-sm text-slate-500 mt-1 leading-relaxed">
           This will permanently remove
           <span class="font-medium text-slate-700 break-all" x-text="deleteConfirmLabel()"></span>.
         </p>
-        <p class="text-xs text-slate-400 mt-3">This action cannot be undone.</p>
+        <p class="text-xs text-slate-400 mt-3" x-text="t('deleteWarning')"></p>
       </div>
     </div>
     <div class="flex justify-end gap-2 mt-6">
-      <button @click="closeDeleteModal()" :disabled="isDeletingProject" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed">Cancel</button>
+      <button @click="closeDeleteModal()" :disabled="isDeletingProject" class="px-4 py-2 text-sm text-slate-500 hover:bg-slate-50 rounded-xl transition disabled:opacity-40 disabled:cursor-not-allowed" x-text="t('cancel')"></button>
       <button @click="confirmDeleteProject()" :disabled="isDeletingProject" class="px-4 py-2 text-sm bg-rose-500 text-white rounded-xl font-medium hover:bg-rose-600 transition shadow-sm shadow-rose-200 disabled:opacity-40 disabled:cursor-not-allowed">
-        <span x-text="isDeletingProject ? 'Deleting...' : 'Delete'"></span>
+        <span x-text="isDeletingProject ? t('deleting') : t('delete')"></span>
       </button>
     </div>
   </div>
@@ -1163,6 +1197,281 @@ function cairnApp() {
     layoutMode: 'dagre_tb',
     sidePanelWidth: 320,
     isResizingPanel: false,
+    lang: localStorage.getItem('cairn.lang') || 'en',
+
+    _i18n: {
+      en: {
+        appName: 'Cairn',
+        allProjects: 'All',
+        stopActive: 'Stop Active',
+        stopping: 'Stopping...',
+        newProject: 'New Project',
+        noProjectsYet: 'No projects yet',
+        createProjectHint: 'Create a project to start exploring',
+        snapshot: 'Snapshot',
+        stop: 'Stop',
+        resume: 'Resume',
+        reopen: 'Reopen',
+        delete: 'Delete',
+        deleting: 'Deleting...',
+        replay: 'Replay',
+        worker: 'Worker',
+        setPreferredWorker: 'Set preferred worker',
+        intent: 'Intent',
+        complete: 'Complete',
+        hint: 'Hint',
+        release: 'Release',
+        claim: 'Claim',
+        heartbeat: 'Heartbeat',
+        claimed: 'Claimed',
+        conclude: 'Conclude',
+        declare: 'Declare',
+        declareAndClaim: 'Declare & Claim',
+        cancel: 'Cancel',
+        save: 'Save',
+        create: 'Create',
+        add: 'Add',
+        exit: 'Exit',
+        rename: 'Rename',
+        renameProject: 'Rename Project',
+        changeWorker: 'Change Preferred Worker',
+        newProjectTitle: 'New Project',
+        newIntentTitle: 'New Intent',
+        concludeIntentTitle: 'Conclude Intent',
+        completeProjectTitle: 'Complete Project',
+        markCompleted: 'Mark project as completed',
+        addHint: 'Add Hint',
+        reopenProjectTitle: 'Reopen Project',
+        deleteProjectTitle: 'Delete Project',
+        deleteConfirm: 'This will permanently delete',
+        deleteWarning: 'This action cannot be undone.',
+        apiTokens: 'API Tokens',
+        settings: 'Settings',
+        localPreferences: 'Local Preferences',
+        actorName: 'Actor name',
+        graphLayout: 'Graph layout',
+        projectTitle: 'Project title',
+        originPlaceholder: 'Origin — starting point',
+        goalPlaceholder: 'Goal — what to achieve',
+        hintsOptional: 'Hints (optional)',
+        hintContent: 'Hint content',
+        hintCreatorNote: 'Hint creator uses local actor:',
+        preferredWorkerOptional: 'Preferred Worker (optional)',
+        autoWorker: '— Auto (any available worker) —',
+        fromFacts: 'From facts',
+        whatExplore: 'What will you explore?',
+        actor: 'Actor',
+        whyGoalMet: 'Why is the goal met?',
+        strategyAdvice: 'Strategy advice or note...',
+        whatFound: 'What did you find? (new fact)',
+        reopenNote: 'Add a new intent to reopen exploration',
+        newExploration: 'New exploration',
+        renameNote: 'This only changes the project title and is allowed in any project status.',
+        changeWorkerNote: 'Change takes effect on the next dispatch cycle. Works regardless of project status.',
+        detail: 'Detail',
+        hints: 'Hints',
+        log: 'Log',
+        clickNode: 'Click a node or edge',
+        shiftClick: 'Shift+click for multi-select',
+        noHintsYet: 'No hints yet',
+        noActivityYet: 'No activity yet',
+        fact: 'Fact',
+        remove: 'Remove',
+        origin: 'Origin',
+        goal: 'Goal',
+        role: 'Role',
+        projectStartingPoint: 'Project starting point',
+        projectTargetFact: 'Project target fact',
+        completedBy: 'Completed By',
+        concludedLabel: 'Concluded',
+        producedBy: 'Produced By',
+        from: 'From',
+        to: 'To',
+        creator: 'Creator',
+        created: 'Created',
+        sequence: 'Sequence',
+        timeSpan: 'Time Span',
+        reasonRunning: 'Reason Running',
+        trigger: 'Trigger',
+        heartbeatTime: 'Heartbeat',
+        fitGraph: 'Fit graph',
+        intentStatusConcluded: 'Concluded',
+        intentStatusBootstrapRunning: 'Bootstrap Running',
+        intentStatusBootstrapPending: 'Bootstrap Pending',
+        intentStatusInProgress: 'In Progress',
+        intentStatusUnclaimed: 'Unclaimed',
+        tlProject: 'Project',
+        tlHint: 'Hint',
+        tlReason: 'Reason',
+        reasoning: 'Reasoning',
+        exploring: 'Exploring',
+        tlIntent: 'Intent',
+        tlExecute: 'Execute',
+        tlConclude: 'Conclude',
+        tlComplete: 'Complete',
+        tlEvent: 'Event',
+        replayLabel: 'Replay',
+        replayFast: 'Fast',
+        replayNormal: 'Normal',
+        replaySlow: 'Slow',
+        saveSettings: 'Save',
+        intentTimeout: 'Intent timeout',
+        reasonTimeout: 'Reason timeout',
+        seconds: 's',
+        slot: 'Slot',
+        label: 'Label (worker name)',
+        workerType: 'Type',
+        apiKey: 'API Key',
+        baseUrl: 'Base URL',
+        modelName: 'Model name',
+        enabled: 'Enabled',
+        test: 'Test',
+        configureApiTokens: 'Configure up to 3 API provider slots.',
+        enableSlotNote: 'Enable a slot and set a label to make it available as a worker when creating projects.',
+        producedByIntent: 'Produced by',
+        producedFromFacts: 'from',
+      },
+      zh: {
+        appName: 'Cairn',
+        allProjects: '全部',
+        stopActive: '停止运行中',
+        stopping: '正在停止...',
+        newProject: '新建项目',
+        noProjectsYet: '暂无项目',
+        createProjectHint: '新建一个项目开始探索',
+        snapshot: '快照',
+        stop: '停止',
+        resume: '恢复',
+        reopen: '重新打开',
+        delete: '删除',
+        deleting: '删除中...',
+        replay: '回放',
+        worker: '执行者',
+        setPreferredWorker: '设置首选执行者',
+        intent: '意图',
+        complete: '完成',
+        hint: '提示',
+        release: '释放',
+        claim: '认领',
+        heartbeat: '心跳',
+        claimed: '已认领',
+        conclude: '结束',
+        declare: '声明',
+        declareAndClaim: '声明并认领',
+        cancel: '取消',
+        save: '保存',
+        create: '创建',
+        add: '添加',
+        exit: '退出',
+        rename: '重命名',
+        renameProject: '重命名项目',
+        changeWorker: '更改首选执行者',
+        newProjectTitle: '新建项目',
+        newIntentTitle: '新建意图',
+        concludeIntentTitle: '结束意图',
+        completeProjectTitle: '完成项目',
+        markCompleted: '将项目标记为已完成',
+        addHint: '添加提示',
+        reopenProjectTitle: '重新打开项目',
+        deleteProjectTitle: '删除项目',
+        deleteConfirm: '将永久删除',
+        deleteWarning: '此操作无法撤销。',
+        apiTokens: 'API 令牌',
+        settings: '设置',
+        localPreferences: '本地偏好',
+        actorName: '操作者名称',
+        graphLayout: '图布局',
+        projectTitle: '项目标题',
+        originPlaceholder: '起点 — 当前状态',
+        goalPlaceholder: '目标 — 要达成的结果',
+        hintsOptional: '提示（可选）',
+        hintContent: '提示内容',
+        hintCreatorNote: '提示创建者使用本地操作者：',
+        preferredWorkerOptional: '首选执行者（可选）',
+        autoWorker: '— 自动（使用任意可用执行者）—',
+        fromFacts: '来源事实',
+        whatExplore: '你将探索什么？',
+        actor: '操作者',
+        whyGoalMet: '为什么目标已达成？',
+        strategyAdvice: '策略建议或备注...',
+        whatFound: '你发现了什么？（新事实）',
+        reopenNote: '添加新意图以重新开始探索',
+        newExploration: '新的探索',
+        renameNote: '仅更改项目标题，在任何项目状态下均可操作。',
+        changeWorkerNote: '更改将在下一个调度周期生效，不受项目状态限制。',
+        detail: '详情',
+        hints: '提示',
+        log: '日志',
+        clickNode: '点击节点或边',
+        shiftClick: 'Shift+点击 多选',
+        noHintsYet: '暂无提示',
+        noActivityYet: '暂无活动',
+        fact: '事实',
+        remove: '移除',
+        origin: '起点',
+        goal: '目标',
+        role: '角色',
+        projectStartingPoint: '项目起点',
+        projectTargetFact: '项目目标事实',
+        completedBy: '完成于',
+        concludedLabel: '结束于',
+        producedBy: '产生于',
+        from: '来源',
+        to: '目标',
+        creator: '创建者',
+        created: '创建时间',
+        sequence: '序列',
+        timeSpan: '时间跨度',
+        reasonRunning: '推理运行中',
+        trigger: '触发条件',
+        heartbeatTime: '心跳',
+        fitGraph: '自适应图形',
+        intentStatusConcluded: '已结束',
+        intentStatusBootstrapRunning: '初始化运行中',
+        intentStatusBootstrapPending: '等待初始化',
+        intentStatusInProgress: '进行中',
+        intentStatusUnclaimed: '未认领',
+        tlProject: '项目',
+        tlHint: '提示',
+        tlReason: '推理',
+        reasoning: '推理中',
+        exploring: '探索中',
+        tlIntent: '意图',
+        tlExecute: '执行',
+        tlConclude: '结束',
+        tlComplete: '完成',
+        tlEvent: '事件',
+        replayLabel: '回放',
+        replayFast: '快',
+        replayNormal: '普通',
+        replaySlow: '慢',
+        saveSettings: '保存',
+        intentTimeout: '意图超时',
+        reasonTimeout: '推理超时',
+        seconds: '秒',
+        slot: '插槽',
+        label: '标签（执行者名称）',
+        workerType: '类型',
+        apiKey: 'API 密钥',
+        baseUrl: '基础 URL',
+        modelName: '模型名称',
+        enabled: '已启用',
+        test: '测试',
+        configureApiTokens: '最多配置 3 个 API 提供者插槽。',
+        enableSlotNote: '启用插槽并设置标签，以便在创建项目时可选为执行者。',
+        producedByIntent: '由意图',
+        producedFromFacts: '从事实',
+      },
+    },
+
+    t(key) {
+      return (this._i18n[this.lang] || this._i18n.en)[key] || (this._i18n.en[key] || key);
+    },
+
+    toggleLang() {
+      this.lang = this.lang === 'en' ? 'zh' : 'en';
+      try { localStorage.setItem('cairn.lang', this.lang); } catch(e) {}
+    },
 
     showNewProject: false,
     showIntentModal: false,
@@ -1171,6 +1480,7 @@ function cairnApp() {
     showHintModal: false,
     showReopenModal: false,
     showRenameModal: false,
+    showWorkerModal: false,
     showLocalPrefs: false,
     showSettings: false,
     showApiTokens: false,
@@ -1186,6 +1496,7 @@ function cairnApp() {
     hintForm: { content: '' },
     reopenForm: { projectId: '', projectTitle: '', description: '' },
     renameForm: { projectId: '', originalTitle: '', title: '' },
+    workerForm: { projectId: '', projectTitle: '', preferred_worker: '' },
     localPrefs: { actor_name: 'Human', layout_mode: 'dagre_tb' },
     settingsForm: { intent_timeout: 5, reason_timeout: 5 },
     apiTokens: [],
@@ -1356,13 +1667,13 @@ function cairnApp() {
 
     reasonBadgeText(reason, compact = false) {
       if (!reason) return '';
-      if (compact) return `Reason · ${reason.worker}`;
+      if (compact) return `${this.t('tlReason')} · ${reason.worker}`;
       const trigger = reason.trigger ? ` (${reason.trigger})` : '';
-      return `Reasoning · ${reason.worker}${trigger}`;
+      return `${this.t('reasoning')||'Reasoning'} · ${reason.worker}${trigger}`;
     },
 
     workingIntentBadgeText(count) {
-      return `Exploring · ${count}`;
+      return `${this.t('exploring')||'Exploring'} · ${count}`;
     },
 
     isBootstrapIntent(intent) {
@@ -1829,8 +2140,33 @@ function cairnApp() {
       }
     },
 
+    openWorkerModal(projectId, projectTitle = '', currentWorker = '') {
+      if (!projectId) return;
+      this.workerForm = { projectId, projectTitle, preferred_worker: currentWorker || '' };
+      this.loadApiTokens();
+      this.showWorkerModal = true;
+    },
+
+    async updateProjectWorker() {
+      const projectId = this.workerForm.projectId || this.selectedProjectId;
+      if (!projectId) return;
+      try {
+        const body = { preferred_worker: this.workerForm.preferred_worker || null };
+        const updated = await this.api('PUT', `/projects/${projectId}/worker`, body);
+        if (this.selectedProjectId === projectId && this.project) {
+          this.project.project.preferred_worker = updated.preferred_worker;
+        }
+        this.showWorkerModal = false;
+        this.workerForm = { projectId: '', projectTitle: '', preferred_worker: '' };
+        const label = updated.preferred_worker ? `Worker set to ${updated.preferred_worker}` : 'Worker set to auto';
+        this.showToast(label);
+      } catch (e) {
+        this.showToast(e.message, 'error');
+      }
+    },
+
     replayProgressLabel() {
-      if (!this.replay.active || this.replay.frames.length === 0) return 'Replay';
+      if (!this.replay.active || this.replay.frames.length === 0) return this.t('replayLabel');
       return `Replay ${Math.min(this.replay.frameIndex + 1, this.replay.frames.length)} / ${this.replay.frames.length}`;
     },
 
@@ -2994,9 +3330,9 @@ function cairnApp() {
 
     selectedIntentPrimaryActionLabel() {
       const intent = this.selectedOpenIntentRecord();
-      if (!intent) return 'Claim';
-      if (!intent.worker) return 'Claim';
-      return intent.worker === this.actorName() ? 'Heartbeat' : 'Claimed';
+      if (!intent) return this.t('claim');
+      if (!intent.worker) return this.t('claim');
+      return intent.worker === this.actorName() ? this.t('heartbeat') : this.t('claimed');
     },
 
     getFactRecord(fid) {
@@ -3014,9 +3350,9 @@ function cairnApp() {
       return i.worker ? 'text-amber-600' : 'text-slate-400';
     },
     intentStatusLabel(i) {
-      if (i.to) return 'Concluded';
-      if (this.isBootstrapIntent(i)) return i.worker ? 'Bootstrap Running' : 'Bootstrap Pending';
-      return i.worker ? 'In Progress' : 'Unclaimed';
+      if (i.to) return this.t('intentStatusConcluded');
+      if (this.isBootstrapIntent(i)) return i.worker ? this.t('intentStatusBootstrapRunning') : this.t('intentStatusBootstrapPending');
+      return i.worker ? this.t('intentStatusInProgress') : this.t('intentStatusUnclaimed');
     },
 
     timelineEvents() {
@@ -3196,15 +3532,15 @@ function cairnApp() {
 
     timelineEventBadge(entry) {
       const labels = {
-        project_created: 'Project',
-        hint_added: 'Hint',
-        reason_started: 'Reason',
-        intent_declared: 'Intent',
-        intent_running: 'Execute',
-        intent_concluded: 'Conclude',
-        project_completed: 'Complete',
+        project_created: this.t('tlProject'),
+        hint_added: this.t('tlHint'),
+        reason_started: this.t('tlReason'),
+        intent_declared: this.t('tlIntent'),
+        intent_running: this.t('tlExecute'),
+        intent_concluded: this.t('tlConclude'),
+        project_completed: this.t('tlComplete'),
       };
-      return labels[entry.type] || 'Event';
+      return labels[entry.type] || this.t('tlEvent');
     },
 
     timelineEventBadgeClass(entry) {
