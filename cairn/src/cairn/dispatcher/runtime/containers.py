@@ -57,6 +57,7 @@ class ContainerManager:
                 name=name,
                 network_mode=self._config.network_mode,
                 cap_add=self._config.cap_add or None,
+                volumes=self._config.volumes or None,
             )
             LOG.info("created container project=%s container=%s", project_id, name)
             return name
@@ -221,6 +222,27 @@ class ContainerManager:
             raise RuntimeError(f"failed to write container file {path}: {exc}") from exc
         if not ok:
             raise RuntimeError(f"failed to write container file {path}")
+
+    def fix_home_ownership(self, container_name: str, uid: int = 1000, gid: int = 1000) -> None:
+        """Fix /home/kali ownership via exec_create/exec_start API."""
+        container = self._require_container(container_name)
+        try:
+            exec_id = container.client.api.exec_create(
+                container.id, ["chown", f"{uid}:{gid}", "/home/kali"], user="root"
+            )
+            container.client.api.exec_start(exec_id["Id"])
+            result = container.client.api.exec_inspect(exec_id["Id"])
+            LOG.info("fix_home_ownership container=%s exit_code=%s", container_name, result.get("ExitCode"))
+        except DockerException as exc:
+            LOG.warning("fix_home_ownership failed container=%s error=%s", container_name, exc)
+
+    def exec_run(self, container_name: str, command: list[str], *, user: str = "root") -> None:
+        container = self._require_container(container_name)
+        try:
+            exit_code, output = container.exec_run(command, user=user)
+            LOG.info("exec_run container=%s command=%s user=%s exit_code=%s output=%s", container_name, command, user, exit_code, output)
+        except DockerException as exc:
+            LOG.warning("exec_run failed container=%s command=%s error=%s", container_name, command, exc)
 
     def remove_container(self, name: str, *, force: bool = True) -> None:
         container = self._get_container(name)

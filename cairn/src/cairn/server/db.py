@@ -34,6 +34,7 @@ INSERT OR IGNORE INTO api_tokens (slot) VALUES (3);
 CREATE TABLE IF NOT EXISTS projects (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,
+    target_type TEXT NOT NULL DEFAULT 'web',
     status TEXT NOT NULL DEFAULT 'active',
     created_at TEXT NOT NULL,
     reason_worker TEXT,
@@ -113,6 +114,9 @@ def configure(path: Path) -> None:
         cols = {row[1] for row in conn.execute("PRAGMA table_info(projects)").fetchall()}
         if "preferred_worker" not in cols:
             conn.execute("ALTER TABLE projects ADD COLUMN preferred_worker TEXT")
+        # migrate: add target_type column if not exists
+        if "target_type" not in cols:
+            conn.execute("ALTER TABLE projects ADD COLUMN target_type TEXT NOT NULL DEFAULT 'web'")
         # migrate: create dispatcher_workers table if not exists
         tables = {row[0] for row in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
         if "dispatcher_workers" not in tables:

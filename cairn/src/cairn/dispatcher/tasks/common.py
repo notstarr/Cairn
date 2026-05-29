@@ -4,6 +4,9 @@ import logging
 import time
 import uuid
 from dataclasses import dataclass
+from pathlib import Path
+
+import json
 
 from cairn.dispatcher.config import WorkerConfig
 from cairn.dispatcher.protocol.client import CairnClient
@@ -16,6 +19,15 @@ HEALTHCHECK_COMMUNICATE_GRACE_SECONDS = 10
 PROCESS_COMMUNICATE_GRACE_SECONDS = 15
 LOG_PREVIEW_LIMIT = 1200
 GRAPH_SNAPSHOT_ROOT = "/tmp/cairn-prompts"
+AGENTS_MD_PATH = "/home/kali/workspace/AGENTS.md"
+MCP_CONFIG_PATH = "/home/kali/workspace/.mcp.json"
+_MINIAPP_AGENTS_PATH = Path("/cairn/AGENTS_miniapp.md")
+_MINIAPP_MCP_CONFIG = json.dumps(
+    {"mcpServers": {"first": {"type": "sse", "url": "http://host.docker.internal:8889/sse"}}},
+    indent=2,
+)
+_EMPTY_MCP_CONFIG = json.dumps({"mcpServers": {}})
+_agents_configured: set[str] = set()
 LOG = logging.getLogger(__name__)
 
 
@@ -52,6 +64,28 @@ def cancel_reason(result: ProcessResult, cancellation: TaskCancellation | None =
 
 def communicate_timeout(timeout_seconds: int, grace_seconds: int = PROCESS_COMMUNICATE_GRACE_SECONDS) -> int:
     return timeout_seconds + grace_seconds
+
+
+def setup_container_agents(
+    container_manager: ContainerManager,
+    container_name: str,
+    target_type: str,
+) -> None:
+    """Write the appropriate AGENTS.md into the container based on project target_type."""
+    key = f"{container_name}:{target_type}"
+    if key in _agents_configured:
+        return
+    if target_type == "miniapp" and _MINIAPP_AGENTS_PATH.exists():
+        content = _MINIAPP_AGENTS_PATH.read_text(encoding="utf-8")
+        container_manager.write_text_file(container_name, AGENTS_MD_PATH, content)
+        container_manager.write_text_file(container_name, MCP_CONFIG_PATH, _MINIAPP_MCP_CONFIG)
+        # fix_home_ownership MUST be after write_text_file because put_archive
+        # creates intermediate directory entries (uid=0) that reset /home/kali ownership
+        container_manager.fix_home_ownership(container_name)
+        LOG.info("wrote miniapp AGENTS.md + .mcp.json into container=%s", container_name)
+    else:
+        container_manager.write_text_file(container_name, MCP_CONFIG_PATH, _EMPTY_MCP_CONFIG)
+    _agents_configured.add(key)
 
 
 def write_graph_snapshot_reference(

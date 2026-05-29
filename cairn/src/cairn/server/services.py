@@ -198,6 +198,7 @@ def project_meta_from_row(row: sqlite3.Row) -> ProjectMeta:
     return ProjectMeta(
         id=row["id"],
         title=row["title"],
+        target_type=row["target_type"],
         status=row["status"],
         created_at=row["created_at"],
         reason=project_reason_from_row(row),

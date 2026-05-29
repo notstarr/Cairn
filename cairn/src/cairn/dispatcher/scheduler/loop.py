@@ -286,7 +286,7 @@ class DispatcherLoop:
         return self._dispatch_bootstrap(project, intent)
 
     def _dispatch_reason(self, project: ProjectDetail, export_yaml: str, trigger: str) -> bool:
-        selection = self._select_worker(project.project.id, "reason", project.project.preferred_worker)
+        selection = self._select_worker(project.project.id, "reason", project.project.preferred_worker, project.project.target_type)
         worker = selection.worker
         if worker is None:
             self._log_changed(
@@ -350,7 +350,7 @@ class DispatcherLoop:
         return True
 
     def _dispatch_bootstrap(self, project: ProjectDetail, intent: Intent) -> bool:
-        selection = self._select_worker(project.project.id, "bootstrap", project.project.preferred_worker)
+        selection = self._select_worker(project.project.id, "bootstrap", project.project.preferred_worker, project.project.target_type)
         worker = selection.worker
         if worker is None:
             self._log_changed(
@@ -408,7 +408,7 @@ class DispatcherLoop:
         return True
 
     def _dispatch_explore(self, project: ProjectDetail, export_yaml: str, intent: Intent) -> bool:
-        selection = self._select_worker(project.project.id, "explore", project.project.preferred_worker)
+        selection = self._select_worker(project.project.id, "explore", project.project.preferred_worker, project.project.target_type)
         worker = selection.worker
         if worker is None:
             self._log_changed(
@@ -466,7 +466,7 @@ class DispatcherLoop:
         LOG.info("dispatched explore project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
         return True
 
-    def _select_worker(self, project_id: str, task_type: str, preferred_worker: str | None = None) -> WorkerSelection:
+    def _select_worker(self, project_id: str, task_type: str, preferred_worker: str | None = None, target_type: str = "web") -> WorkerSelection:
         now = time.time()
         candidates: list[WorkerConfig] = []
         blocked_busy: list[str] = []
@@ -478,6 +478,9 @@ class DispatcherLoop:
             if preferred_worker is not None and worker.name != preferred_worker:
                 continue
             if task_type not in worker.task_types:
+                blocked_task_type.append(worker.name)
+                continue
+            if target_type == "miniapp" and worker.type != "claudecode":
                 blocked_task_type.append(worker.name)
                 continue
             running = running_counts.get(worker.name, 0)

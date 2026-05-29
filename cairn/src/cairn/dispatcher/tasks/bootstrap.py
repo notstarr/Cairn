@@ -22,6 +22,7 @@ from cairn.dispatcher.tasks.common import (
     preview,
     run_healthcheck,
     run_worker_process,
+    setup_container_agents,
     write_conclude_result,
     write_conclude_result_with_fact_id,
 )
@@ -47,6 +48,7 @@ def run_bootstrap_task(
     lease.start()
     try:
         container_name = container_manager.ensure_running(project.project.id)
+        setup_container_agents(container_manager, container_name, project.project.target_type)
 
         LOG.info(
             "starting container exec project=%s intent=%s worker=%s phase=bootstrap_healthcheck timeout=%ss",

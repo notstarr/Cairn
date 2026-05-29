@@ -3,7 +3,7 @@
 <img src="./README/banner.png" alt="Cairn Banner"/>
 
 # Cairn
-### More Than Just AI Penetration Testing — Towards General State-Space Search
+### 不止 AI 渗透测试 — 迈向通用状态空间搜索
 
 <p>
   <a href="https://zc.tencent.com/hackathon" target="_blank" rel="noopener noreferrer">
@@ -14,7 +14,7 @@
   </a>
 </p>
 
-Cairn is a general-purpose problem-solving engine. <br/>It defines no roles, no workflows. Given an origin and a goal, it searches for a path through an unknown state space. <br/>AI Penetration Testing is one such problem — and a proven one.
+Cairn 是一个通用问题求解引擎。<br/>它不定义角色，不预设工作流。给定起点和目标，在未知状态空间中搜索路径。<br/>AI 渗透测试只是其中一个已验证的应用场景。
 
 <p>
   <a href="https://discord.gg/nDSy4NZVP" target="_blank" rel="noopener noreferrer">
@@ -33,48 +33,48 @@ Cairn is a general-purpose problem-solving engine. <br/>It defines no roles, no 
   </a>
 </p>
 
-## What is Cairn?
+## 什么是 Cairn？
 
-Penetration testing is fundamentally a **directed search through a near-infinite state space**:
+渗透测试的本质是**在近乎无限的状态空间中进行有向搜索**：
 
-- **Origin**: known (target IP, target system)
-- **Goal**: defined (get a shell, capture the flag)
-- **Path**: unknown
+- **起点**：已知（目标 IP、目标系统）
+- **目标**：明确（拿到 Shell、拿到 Flag）
+- **路径**：未知
 
-This structure is not unique to penetration testing. Vulnerability research, mathematical proof, CTF challenges — any problem with a clear starting point, a clear success condition, and an unknown path in between shares the same shape.
+这种结构不仅适用于渗透测试。漏洞挖掘、数学证明、CTF 挑战——任何具有明确起点、明确成功条件和未知路径的问题都具有相同的结构。
 
-Cairn is built for this class of problems. Penetration testing is the first domain it has been validated on.
+Cairn 正是为这类问题而构建。渗透测试是其第一个经过验证的应用领域。
 
-The engine is built on a **Blackboard Architecture** with an explicit fact-intent graph. Three primitives are all it needs:
+引擎基于**黑板架构（Blackboard Architecture）**构建，使用显式的 Fact-Intent 图。三个核心原语即可完成所有工作：
 
-| Concept | Meaning |
-|---------|---------|
-| **Fact** | A confirmed, objective finding written to the board |
-| **Intent** | A declared direction of exploration, not yet executed |
-| **Hint** | Human judgment injected at any time; absorbed by agents on the next read |
+| 概念 | 含义 |
+|------|------|
+| **Fact** | 已确认的客观发现，写入黑板 |
+| **Intent** | 已声明的探索方向，尚未执行 |
+| **Hint** | 人工判断，可随时注入；Agent 在下次读取时吸收 |
 
-The graph grows from `origin` toward `goal`. Every new Fact is a stepping stone; every Intent is a step into the unknown.
+图从 `origin` 向 `goal` 生长。每个新 Fact 是一块垫脚石；每个 Intent 是一步未知的探索。
 
-Agent Workers run an OODA loop — Observe the full graph, Orient to the current state, Decide on next intents, Act to explore — and write their findings back as new Facts. Workers have no fixed roles. Tasks are generated at runtime from the graph's current state, not from predefined job descriptions.
+Agent Worker 运行 OODA 循环——观察完整图状态、判断当前态势、决定下一步意图、执行探索——并将发现作为新 Fact 写回。Worker 没有固定角色，任务在运行时从图的当前状态生成，而非预定义的工作描述。
 
-Agents coordinate exclusively through the shared board (Stigmergy). No direct communication. No information silos.
+Agent 之间通过共享黑板协调（Stigmergy，间接协作）。无直接通信，无信息孤岛。
 
-## Cairn in Action
+## Cairn 实战演示
 
 https://github.com/user-attachments/assets/e557b1ac-dda4-41cb-87dd-9d56dbf05133
 
 
-## How It Works
+## 工作原理
 
-Three task types, all executed by the same Worker:
+三种任务类型，由同一类 Worker 执行：
 
-| Task | What it does | Output |
-|------|-------------|--------|
-| **Bootstrap** | At project start, attempts to solve the problem directly | Fact + possible Complete |
-| **Reason** | Reads the full graph: is the goal met? What should be explored next? | Complete / new Intents / no-op |
-| **Explore** | Claims one Intent, executes the exploration, reports findings | One Fact |
+| 任务 | 作用 | 输出 |
+|------|------|------|
+| **Bootstrap** | 项目启动时，尝试直接解决问题 | Fact + 可能直接 Complete |
+| **Reason** | 读取完整图：目标是否达成？下一步探索什么？ | Complete / 新 Intents / 无操作 |
+| **Explore** | 认领一个 Intent，执行探索，报告发现 | 一个 Fact |
 
-System architecture:
+系统架构：
 
 ```
           ┌──────────────────────────────────┐
@@ -82,102 +82,111 @@ System architecture:
           │    Facts + Intents + Hints       │
           └─────────────────┬────────────────┘
                             │
-                     Read / Write API
+                     读/写 API
                             │
           ┌─────────────────┴────────────────┐
           │             Dispatcher           │
-          │   Schedules tasks, manages       │
-          │   containers, writes protocol    │
+          │   调度任务、管理容器、写入协议     │
           └──────────┬───────────────┬───────┘
                      │               │
      ┌───────────────┴──┐     ┌──────┴──────────────┐
-     │  Worker Container│     │  Worker Container   │
-     │   (Project A)    │     │   (Project B)       │
+     │  Worker 容器      │     │  Worker 容器         │
+     │   （项目 A）      │     │   （项目 B）          │
      │  ┌────┐  ┌────┐  │     │  ┌────┐  ┌────┐     │
      │  │ W. │  │ W. │  │     │  │ W. │  │ W. │     │
      │  └────┘  └────┘  │     │  └────┘  └────┘     │
      └──────────────────┘     └─────────────────────┘
 ```
 
-**Cairn Server** maintains graph consistency only.
+**Cairn Server** 仅维护图的一致性。
 
-**Cairn Dispatcher** reads the graph, schedules tasks, spins up and tears down worker containers, and is the sole writer to the protocol. Each project gets its own Worker Container; multiple Agent Workers run concurrently inside it. Agent Workers only receive a prompt and return structured output.
+**Cairn Dispatcher** 读取图状态、调度任务、创建和销毁 Worker 容器，是协议的唯一写入者。每个项目拥有独立的 Worker 容器；多个 Agent Worker 在其中并发运行。Agent Worker 只接收 Prompt 并返回结构化输出。
 
-Supported worker backends: **Claude Code**, **Codex**, and **Pi**.
+支持的 Worker 后端：**Claude Code**、**Codex** 和 **Pi**。
 
-## Results
+## 微信小程序渗透测试（MCP 集成）
 
-**Tencent Cloud Hackathon · AI Penetration Testing Challenge · 2nd Edition**
+Cairn 通过 [First](https://github.com/notstarr/First) 框架原生支持微信小程序渗透测试。Dispatcher 自动将 MCP 配置注入到 Worker 容器，AI Agent 可直接调用 First 的 23 个 MCP 工具操控小程序运行时。
 
-610 teams · 1,345 participants · top universities and security firms across China
+```
+Cairn Dispatcher → Kali 容器（Claude Code CLI）→ MCP SSE → First → CDP → 微信小程序
+```
 
-| Metric | Value |
-|--------|-------|
-| Problems solved | **54 / 54 — only team to AK** |
-| Final ranking | 3rd |
+配置方式：在 `dispatch.yaml` 中使用 `claudecode` 类型 Worker，创建项目时指定 `target_type: miniapp`。详见 First 项目文档。
 
-> The system had never been tested before the competition. The full pipeline came online for the first time at 4 AM on race day. No training, no tuning, no domain-specific tooling. Zero MCP tools, zero RAG, zero predefined agent roles.
+## 竞赛成绩
 
-## Further Reading
+**腾讯云 Hackathon · AI 渗透测试挑战赛 · 第二届**
 
-- <a href="https://mp.weixin.qq.com/s/DlpEH7bVr0xi0VawPJs3XA" target="_blank" rel="noopener noreferrer">The Strongest AI Penetration Testing Agent: Postmortem of the Only Team to Achieve AK at the TCH Tencent Cloud Hackathon Intelligent Penetration Testing Challenge (2nd Edition)</a>
-- <a href="https://mp.weixin.qq.com/s/2rEqFLvkxvYWM3gW170C2w" target="_blank" rel="noopener noreferrer">The Pathless Path: Cairn AI from Penetration Testing to General Problem Solving</a>
+610 支队伍 · 1,345 名选手 · 来自全国高校与安全企业
 
-## Getting Started
+| 指标 | 数值 |
+|------|------|
+| 解题数 | **54 / 54 — 唯一 AK 队伍** |
+| 最终排名 | 第 3 名 |
 
-**Prerequisites**
+> 系统在赛前从未经过测试。完整流水线在比赛当天凌晨 4 点首次上线。无训练、无调优、无领域专用工具。零 MCP 工具、零 RAG、零预定义 Agent 角色。
+
+## 相关文章
+
+- <a href="https://mp.weixin.qq.com/s/DlpEH7bVr0xi0VawPJs3XA" target="_blank" rel="noopener noreferrer">最强 AI 渗透测试 Agent：TCH 腾讯云 Hackathon 智能渗透测试挑战赛（第二届）唯一 AK 队伍复盘</a>
+- <a href="https://mp.weixin.qq.com/s/2rEqFLvkxvYWM3gW170C2w" target="_blank" rel="noopener noreferrer">无路之路：Cairn AI 从渗透测试到通用问题求解</a>
+
+## 快速开始
+
+**前置要求**
  
-- macOS or Linux
-- Python ≥ 3.12
+- macOS 或 Linux
+- Python >= 3.12
 - Docker
 
 
-### Pull required images
+### 拉取所需镜像
  
-Both setup methods require the worker container image:
+两种部署方式都需要 Worker 容器镜像：
  
 ```bash
 docker pull --platform=linux/amd64 ghcr.io/oritera/cairn-worker-container:latest
 ```
  
-### Docker Compose (recommended)
+### Docker Compose（推荐）
  
-Pull the base image used to build Cairn:
+拉取构建 Cairn 所需的基础镜像：
  
 ```bash
 docker pull ghcr.io/astral-sh/uv:python3.13-trixie
 ```
  
-Edit `dispatch.yaml` and fill in your LLM endpoints and API keys, then start both services:
+编辑 `dispatch.yaml` 填入 LLM 端点和 API Key，然后启动服务：
  
 ```bash
 docker compose up --build
 ```
  
-This starts `cairn-server` on port `8000` and `cairn-dispatcher` once the server passes its health check. The dispatcher mounts `dispatch.yaml` from the project root and connects to Docker via the host socket. Data is persisted to `./datas/cairn/`.
+这将在端口 `8000` 启动 `cairn-server`，并在 Server 通过健康检查后启动 `cairn-dispatcher`。Dispatcher 挂载项目根目录的 `dispatch.yaml`，通过宿主机 Docker Socket 管理容器。数据持久化到 `./datas/cairn/`。
  
-### Manual
+### 手动部署
  
-Edit `dispatch.yaml` and fill in your LLM endpoints and API keys, then:
+编辑 `dispatch.yaml` 填入 LLM 端点和 API Key，然后：
  
 ```bash
-# Start the server
+# 启动 Server
 uv run --project cairn cairn serve
  
-# Run the dispatcher
+# 启动 Dispatcher
 uv run --project cairn cairn dispatch --config dispatch.yaml
  
-# Run startup health checks only
+# 仅运行启动健康检查
 uv run --project cairn cairn dispatch --config dispatch.yaml --startup-healthcheck-only
 ```
 
-## Disclaimer
+## 免责声明
 
-Cairn is a general-purpose problem-solving engine. Although it supports penetration testing, CTF solving, security assessment, and vulnerability research workflows, it is intended to be used only in environments where you have explicit authorization to operate.
+Cairn 是一个通用问题求解引擎。虽然它支持渗透测试、CTF 解题、安全评估和漏洞研究等工作流，但仅应在获得明确授权的环境中使用。
 
-You are solely responsible for how you use this project. Do not use Cairn against systems, networks, applications, or data without clear prior permission from the owner or operator. Unauthorized security testing, exploitation, or data access may be illegal and may cause harm.
+您需自行对使用本项目的方式承担全部责任。请勿在未获得所有者或运营者明确许可的情况下对任何系统、网络、应用或数据使用 Cairn。未经授权的安全测试、利用或数据访问可能违法并造成损害。
 
-The developers and contributors of this project do not endorse or accept responsibility for any misuse, abuse, damage, loss, or legal consequences arising from its use. By using this project, you agree to ensure that your activities comply with all applicable laws, regulations, contractual obligations, and professional or organizational policies in your jurisdiction.
+本项目的开发者和贡献者不为因使用本项目而产生的任何滥用、损害、损失或法律后果承担责任。使用本项目即表示您同意确保您的活动符合所在司法管辖区的所有适用法律、法规、合同义务及专业或组织政策。
 
 ## Star History
 
@@ -185,9 +194,9 @@ The developers and contributors of this project do not endorse or accept respons
   <img src="https://api.star-history.com/svg?repos=oritera/Cairn&type=Date" alt="Star History Chart" />
 </a>
 
-## ⚖️ License
-This project is licensed under **GNU AGPLv3** for personal and educational use.
+## ⚖️ 许可证
+本项目在个人和教育用途下以 **GNU AGPLv3** 许可发布。
 
-**Commercial Use**: If you wish to use this project in a commercial or proprietary environment without the AGPL-3.0 open-source obligations, **please contact me to obtain a commercial license.**
+**商业使用**：如需在商业或闭源环境中使用本项目且不受 AGPL-3.0 开源义务约束，请联系获取商业许可。
 
-**Contributions**: By submitting a Pull Request, you agree that your contributions may be used under both the AGPL-3.0 and the project's commercial license.
+**贡献**：提交 Pull Request 即表示您同意您的贡献可在 AGPL-3.0 和本项目的商业许可下使用。

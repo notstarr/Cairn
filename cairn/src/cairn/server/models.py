@@ -65,6 +65,7 @@ class ProjectReason(BaseModel):
 class ProjectMeta(BaseModel):
     id: str
     title: str
+    target_type: str = "web"
     status: Literal["active", "stopped", "completed"]
     created_at: str
     reason: ProjectReason | None = None
@@ -101,6 +102,7 @@ class CreateHintInline(BaseModel):
 
 class CreateProjectRequest(BaseModel):
     title: str
+    target_type: str = "web"
     origin: str
     goal: str
     hints: list[CreateHintInline] | None = None

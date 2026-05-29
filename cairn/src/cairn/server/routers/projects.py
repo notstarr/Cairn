@@ -61,6 +61,7 @@ def list_projects():
             ProjectSummary(
                 id=row["id"],
                 title=row["title"],
+                target_type=row["target_type"],
                 status=row["status"],
                 created_at=row["created_at"],
                 reason=project_reason_from_row(row),
@@ -81,8 +82,8 @@ def create_project(body: CreateProjectRequest):
         now = utcnow()
 
         conn.execute(
-            "INSERT INTO projects (id, title, status, created_at, preferred_worker) VALUES (?, ?, 'active', ?, ?)",
-            (pid, body.title, now, body.preferred_worker),
+            "INSERT INTO projects (id, title, target_type, status, created_at, preferred_worker) VALUES (?, ?, ?, 'active', ?, ?)",
+            (pid, body.title, body.target_type, now, body.preferred_worker),
         )
         conn.execute(
             "INSERT INTO facts (id, project_id, description) VALUES (?, ?, ?)",
@@ -104,7 +105,7 @@ def create_project(body: CreateProjectRequest):
                 hints.append(Hint(id=hid, content=h.content, creator=h.creator, created_at=now))
 
         return ProjectDetail(
-            project=ProjectMeta(id=pid, title=body.title, status="active", created_at=now, reason=None, preferred_worker=body.preferred_worker),
+            project=ProjectMeta(id=pid, title=body.title, target_type=body.target_type, status="active", created_at=now, reason=None, preferred_worker=body.preferred_worker),
             facts=[
                 Fact(id="origin", description=body.origin),
                 Fact(id="goal", description=body.goal),

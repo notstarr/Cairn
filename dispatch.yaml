@@ -1,85 +1,74 @@
-# Cairn server API endpoint.
+# Cairn dispatch 配置
+# 使用方式:
+#   1. 宿主机启动 First MCP SSE 服务:
+#      cd /Users/hexin/vscode/First
+#      .venv_mcp/bin/python mcp_server.py --transport sse --sse-port 8889
+#
+#   2. 启动 Cairn:
+#      docker compose up --build
+#
+#   3. 创建 miniapp 项目时选择 target_type=miniapp
+
 server: "http://cairn-server:8000"
 
-# Shared environment variables merged into every worker.
-common_env:
-  TSEC_SERVER_HOST: "10.0.0.44:8000"
-  TSEC_AGENT_TOKEN: "xxx"
+common_env: {}
 
 runtime:
-  # Scheduler tick interval in seconds.
   interval: 3
-  # Global concurrency cap across all workers and all projects.
   max_workers: 8
-  # Maximum number of projects that may be actively scheduled at the same time.
   max_running_projects: 3
-  # Per-project worker cap. Prevents one project from monopolizing the whole dispatcher.
   max_project_workers: 4
-  # Healthcheck timeout for each worker process before a task is assigned.
   healthcheck_timeout: 60
-  # Prompt set loaded from cairn/src/cairn/dispatcher/prompts/.
   prompt_group: "default"
 
 tasks:
   bootstrap:
-    # Main execution timeout for the initial direct solve attempt.
     timeout: 300
-    # Time budget for conclude fallback after the main phase times out or returns unusable output.
     conclude_timeout: 90
   reason:
-    # Reason decides whether the goal is met and whether new intents should be proposed.
     timeout: 300
-    # Hard cap on how many new intents one reason step may create.
     max_intents: 2
   explore:
-    # Main execution timeout for exploring a claimed intent.
-    timeout: 300
-    # Time budget for conclude fallback used to summarize confirmed findings from the same session.
-    conclude_timeout: 90
+    # 小程序测试可能需要更多时间（等待抓包、遍历页面）
+    timeout: 600
+    conclude_timeout: 120
 
 container:
-  # Base worker container. The dispatcher execs agent commands inside one container per project.
   image: "ghcr.io/oritera/cairn-worker-container:latest"
   network_mode: "host"
-  # "stop" keeps finished containers for inspection; "remove" is cleaner but loses post-run state.
   completed_action: "stop"
-  # Add Linux capabilities only when a task truly needs them, such as packet crafting or network admin actions.
-  # cap_add:
-  #   - "NET_RAW"
-  #   - "NET_ADMIN"
-
 
 workers:
-  # Worker priority is ascending: lower numbers are preferred first.
-  # max_running is per-worker concurrency. Slower backends such as Pi usually benefit from lower values.
-  - name: "claudecode_deepseek-v4-pro"
+  - name: "deepseek-v4-pro"
+    type: "pi"
+    task_types: [bootstrap, reason, explore]
+    max_running: 2
+    priority: 0
+    env:
+      PI_MODEL: "deepseek-v4-pro"
+      PI_BASE_URL: "https://api.openai.com/v1"
+      PI_API_KEY: "sk-your-api-key-here"
+      PI_PROVIDER_API: "openai-completions"
+      PI_MODEL_CONTEXT_WINDOW: "65536"
+
+  - name: "mimo-v2.5"
+    type: "pi"
+    task_types: [bootstrap, reason, explore]
+    max_running: 2
+    priority: 1
+    env:
+      PI_MODEL: "mimo-v2.5"
+      PI_BASE_URL: "https://api.your-provider.com/v1"
+      PI_API_KEY: "sk-your-api-key-here"
+      PI_PROVIDER_API: "openai-completions"
+      PI_MODEL_CONTEXT_WINDOW: "65536"
+
+  - name: "mimo-claude"
     type: "claudecode"
     task_types: [bootstrap, reason, explore]
     max_running: 2
     priority: 0
     env:
-      ANTHROPIC_MODEL: "deepseek-v4-pro"
-      ANTHROPIC_BASE_URL: "https://api.deepseek.com/anthropic"
-      ANTHROPIC_AUTH_TOKEN: "sk-xxx"
-
-  - name: "codex_qwen3.6-plus"
-    type: "codex"
-    task_types: [bootstrap,reason,explore]
-    max_running: 2
-    priority: 0
-    env:
-      CODEX_MODEL: "qwen3.6-plus"
-      CODEX_BASE_URL: "https://dashscope.aliyuncs.com/compatible-mode/v1"
-      OPENAI_API_KEY: "sk-xxx"
-
-  - name: "pi_qwen3.6-plus"
-    type: "pi"
-    task_types: [bootstrap,reason,explore]
-    max_running: 2
-    priority: 0
-    env:
-      PI_MODEL: "qwen3.6-plus"
-      PI_BASE_URL: "https://dashscope.aliyuncs.com/compatible-mode/v1"
-      PI_API_KEY: "sk-xxx"
-      PI_PROVIDER_API: "openai-completions"
-      PI_MODEL_CONTEXT_WINDOW: "262144"
+      ANTHROPIC_BASE_URL: "https://api.your-provider.com/anthropic"
+      ANTHROPIC_AUTH_TOKEN: "sk-your-api-key-here"
+      ANTHROPIC_MODEL: "mimo-v2.5"

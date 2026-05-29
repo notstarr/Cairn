@@ -18,6 +18,7 @@ from cairn.dispatcher.tasks.common import (
     preview,
     run_healthcheck,
     run_worker_process,
+    setup_container_agents,
     write_conclude_result,
     write_graph_snapshot_reference,
 )
@@ -44,6 +45,7 @@ def run_explore_task(
     lease.start()
     try:
         container_name = container_manager.ensure_running(project.project.id)
+        setup_container_agents(container_manager, container_name, project.project.target_type)
 
         LOG.info(
             "starting container exec project=%s intent=%s worker=%s phase=explore_healthcheck timeout=%ss",
