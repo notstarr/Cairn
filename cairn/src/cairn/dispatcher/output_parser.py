@@ -11,6 +11,7 @@ FENCED_BLOCK_RE = re.compile(r"```(?:json)?\s*\n?(.*?)```", re.IGNORECASE | re.D
 def extract_json_object(text: str) -> dict[str, Any]:
     decoder = json.JSONDecoder()
     seen: set[str] = set()
+    fallback: dict[str, Any] | None = None
 
     for candidate in _candidate_segments(text):
         segment = candidate.strip()
@@ -24,7 +25,9 @@ def extract_json_object(text: str) -> dict[str, Any]:
             pass
         else:
             if isinstance(parsed, dict):
-                return parsed
+                if "accepted" in parsed:
+                    return parsed
+                fallback = fallback or parsed
 
         for start in _object_start_positions(segment):
             try:
@@ -32,7 +35,12 @@ def extract_json_object(text: str) -> dict[str, Any]:
             except json.JSONDecodeError:
                 continue
             if isinstance(parsed, dict):
-                return parsed
+                if "accepted" in parsed:
+                    return parsed
+                fallback = fallback or parsed
+
+    if fallback is not None:
+        return fallback
 
     raise ValueError("no JSON object found in output")
 

@@ -11,10 +11,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 
 TaskType = Literal["reason", "explore", "bootstrap"]
-WorkerType = Literal["claudecode", "codex", "pi", "mock"]
+WorkerType = str  # Plugins may register additional worker types via register_worker_type()
 CompletedAction = Literal["remove", "stop"]
 
-WORKER_ENV_KEYS: dict[WorkerType, tuple[str, ...]] = {
+WORKER_ENV_KEYS: dict[str, tuple[str, ...]] = {
     "claudecode": (
         "ANTHROPIC_MODEL",
         "ANTHROPIC_BASE_URL",
@@ -25,6 +25,11 @@ WORKER_ENV_KEYS: dict[WorkerType, tuple[str, ...]] = {
         "CODEX_BASE_URL",
         "OPENAI_API_KEY",
     ),
+    "opencode_ai": (
+        "OPENCODE_BASE_URL",
+        "OPENCODE_API_KEY",
+        "OPENCODE_MODEL",
+    ),
     "pi": (
         "PI_MODEL",
         "PI_BASE_URL",
@@ -34,12 +39,17 @@ WORKER_ENV_KEYS: dict[WorkerType, tuple[str, ...]] = {
     "mock": (),
 }
 
+
+def register_worker_type(name: str, env_keys: tuple[str, ...] = ()) -> None:
+    """Allow plugins to register a new worker type and its required env keys."""
+    WORKER_ENV_KEYS[name] = env_keys
+
 DEFAULT_PROMPT_REQUIRED_TOKENS: dict[str, tuple[str, ...]] = {
-    "reason.md": ("{graph_yaml}", "{fact_ids}", "{open_intents}", "{max_intents}"),
-    "explore.md": ("{graph_yaml}", "{intent_id}", "{intent_description}"),
-    "explore_conclude.md": ("{graph_yaml}", "{intent_id}", "{intent_description}"),
-    "bootstrap.md": ("{origin}", "{goal}", "{hints}"),
-    "bootstrap_conclude.md": ("{origin}", "{goal}", "{hints}"),
+    "reason.md": ("{graph_yaml}", "{fact_ids}", "{open_intents}", "{max_intents}", "{rules}"),
+    "explore.md": ("{graph_yaml}", "{intent_id}", "{intent_description}", "{rules}"),
+    "explore_conclude.md": ("{graph_yaml}", "{intent_id}", "{intent_description}", "{rules}"),
+    "bootstrap.md": ("{origin}", "{goal}", "{hints}", "{rules}"),
+    "bootstrap_conclude.md": ("{origin}", "{goal}", "{hints}", "{rules}"),
 }
 
 PROMPT_REQUIRED_TOKENS_BY_GROUP: dict[str, dict[str, tuple[str, ...]]] = {
@@ -185,6 +195,11 @@ class WorkerConfig(BaseModel):
 
     @model_validator(mode="after")
     def validate_env(self) -> "WorkerConfig":
+        if self.type not in WORKER_ENV_KEYS:
+            raise ValueError(
+                f"worker {self.name} has unknown type {self.type!r}; "
+                f"known types: {sorted(WORKER_ENV_KEYS)}"
+            )
         required = WORKER_ENV_KEYS[self.type]
         missing = [key for key in required if not self.env.get(key)]
         if missing:

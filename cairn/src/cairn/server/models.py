@@ -10,23 +10,45 @@ class Settings(BaseModel):
     reason_timeout: int = Field(ge=5)
 
 
-class ApiToken(BaseModel):
-    slot: int
-    label: str
-    worker_type: str
-    api_key_masked: str
-    base_url: str
-    model_name: str
-    enabled: bool
+class Vuln(BaseModel):
+    id: str
+    project_id: str
+    title: str
+    severity: str
+    description: str
+    evidence: str
+    status: str
+    invalid_reason: str = ""
+    reported_by: str
+    reviewed_by: str = ""
+    review_reason: str = ""
+    created_at: str
+    updated_at: str
 
 
-class ApiTokenUpdate(BaseModel):
-    label: str = ""
-    worker_type: str = "codex"
-    api_key: str = ""
-    base_url: str = ""
-    model_name: str = ""
-    enabled: bool = False
+class CreateVulnRequest(BaseModel):
+    title: str
+    severity: str = "medium"
+    description: str
+    evidence: str
+    reported_by: str = ""
+    reviewed_by: str = ""
+    review_reason: str = ""
+
+    @classmethod
+    def __get_validators__(cls):
+        yield cls.validate
+
+
+class UpdateVulnRequest(BaseModel):
+    title: str | None = None
+    severity: str | None = None
+    description: str | None = None
+    evidence: str | None = None
+    status: str | None = None
+    invalid_reason: str | None = None
+    reviewed_by: str | None = None
+    review_reason: str | None = None
 
 
 class Fact(BaseModel):
@@ -107,6 +129,7 @@ class CreateProjectRequest(BaseModel):
     goal: str
     hints: list[CreateHintInline] | None = None
     preferred_worker: str | None = None
+    memory_ids: list[int] | None = None
 
     @field_validator("title", "origin", "goal")
     @classmethod
@@ -230,6 +253,74 @@ class ConcludeResponse(BaseModel):
     intent: Intent
 
 
+class ReportUsageRequest(BaseModel):
+    task_type: str
+    worker: str
+    intent_id: str | None = None
+    input_tokens: int = 0
+    output_tokens: int = 0
+    duration_ms: int = 0
+
+
+class WorkerUsage(BaseModel):
+    worker: str
+    input_tokens: int
+    output_tokens: int
+    duration_ms: int
+    task_count: int
+
+
+class ProjectUsageSummary(BaseModel):
+    project_id: str
+    total_input_tokens: int
+    total_output_tokens: int
+    total_tokens: int
+    total_duration_ms: int
+    task_count: int
+    by_worker: list[WorkerUsage]
+
+
+class ReportTaskRunRequest(BaseModel):
+    task_type: str
+    worker: str
+    worker_type: str = ""
+    intent_id: str | None = None
+    outcome: str
+    duration_ms: int = 0
+
+
+class TaskRunRow(BaseModel):
+    id: int
+    project_id: str
+    task_type: str
+    worker: str
+    worker_type: str
+    intent_id: str | None
+    outcome: str
+    duration_ms: int
+    created_at: str
+
+
+class TaskRunStats(BaseModel):
+    total: int
+    by_outcome: dict[str, int]
+    by_worker: dict[str, int]
+    by_task_type: dict[str, int]
+
+
+class WorkerRunSummary(BaseModel):
+    worker: str
+    worker_type: str
+    total: int
+    success: int
+    timeout: int
+    rejected: int
+    failed: int
+    success_rate: float
+    timeout_rate: float
+    rejected_rate: float
+
+
 class UpdateProjectStatusRequest(BaseModel):
     status: Literal["active", "stopped"]
 
@@ -243,6 +334,98 @@ class UpdateProjectTitleRequest(BaseModel):
         text = value.strip()
         if not text:
             raise ValueError("must not be empty")
+        return text
+
+
+class ActionItem(BaseModel):
+    tool: str
+    input: str = ""
+    output: str = ""
+    exit_code: int | None = None
+    action_key: str | None = None
+
+
+class ReportActionsRequest(BaseModel):
+    worker: str
+    intent_id: str | None = None
+    actions: list[ActionItem] = []
+
+
+class ActionRow(BaseModel):
+    id: int
+    project_id: str
+    intent_id: str | None
+    worker: str
+    tool: str
+    input: str
+    output: str
+    exit_code: int | None
+    created_at: str
+
+
+class ActionStats(BaseModel):
+    total: int
+    by_tool: dict[str, int]
+    by_worker: dict[str, int]
+
+
+class Memory(BaseModel):
+    id: int
+    scope: str
+    project_id: str | None = None
+    content: str
+    enabled: bool
+    source: str
+    created_at: str
+
+
+class CreateMemoryRequest(BaseModel):
+    scope: str = "global"
+    project_id: str | None = None
+    content: str
+    source: str = "human"
+
+    @field_validator("content")
+    @classmethod
+    def validate_non_empty(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("must not be empty")
+        return value.strip()
+
+    @field_validator("scope")
+    @classmethod
+    def validate_scope(cls, value: str) -> str:
+        if value not in ("global", "project"):
+            raise ValueError("scope must be 'global' or 'project'")
+        return value
+
+
+class UpdateMemoryRequest(BaseModel):
+    content: str | None = None
+    enabled: bool | None = None
+
+
+class NodeFeedbackMemoryRequest(BaseModel):
+    node_type: Literal["fact", "intent"]
+    node_id: str
+    reason: str
+    feedback_type: str = "general"
+
+    @field_validator("node_id", "reason")
+    @classmethod
+    def validate_non_empty_text(cls, value: str) -> str:
+        text = value.strip()
+        if not text:
+            raise ValueError("must not be empty")
+        return text
+
+    @field_validator("feedback_type")
+    @classmethod
+    def validate_feedback_type(cls, value: str) -> str:
+        text = value.strip().lower()
+        allowed = {"general", "dead_end", "false_positive", "high_value_path", "needs_deeper_test"}
+        if text not in allowed:
+            raise ValueError(f"feedback_type must be one of: {', '.join(sorted(allowed))}")
         return text
 
 

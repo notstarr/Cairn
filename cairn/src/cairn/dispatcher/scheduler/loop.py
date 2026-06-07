@@ -9,6 +9,7 @@ from pathlib import Path
 import requests
 
 from cairn.dispatcher.config import DispatchConfig, WorkerConfig
+from cairn.dispatcher import hooks
 from cairn.dispatcher.models import ReasonCheckpoint, RunningTask
 from cairn.dispatcher.protocol.client import CairnClient
 from cairn.dispatcher.runtime.cancellation import TaskCancellation
@@ -71,8 +72,8 @@ class DispatcherLoop:
 
     def run(self, once: bool = False) -> None:
         try:
-            self.run_startup_healthchecks()
             self._register_workers()
+            self.run_startup_healthchecks()
             while True:
                 try:
                     if not self._settings_checked:
@@ -104,6 +105,7 @@ class DispatcherLoop:
 
     def run_startup_healthchecks_only(self) -> None:
         try:
+            self._register_workers()
             self.run_startup_healthchecks(show_commands=True)
         finally:
             self.close()
@@ -338,7 +340,9 @@ class DispatcherLoop:
             project.project.id,
             "reason",
             worker.name,
+            worker.type,
             cancellation,
+            time.perf_counter(),
             intent_id=None,
             fact_count=len(project.facts),
             hint_count=len(project.hints),
@@ -401,7 +405,15 @@ class DispatcherLoop:
             LOG.exception("failed to submit bootstrap task project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
             self._best_effort_release(project.project.id, intent.id, worker.name)
             return False
-        self.futures[future] = RunningTask(project.project.id, "bootstrap", worker.name, cancellation, intent_id=intent.id)
+        self.futures[future] = RunningTask(
+            project.project.id,
+            "bootstrap",
+            worker.name,
+            worker.type,
+            cancellation,
+            time.perf_counter(),
+            intent_id=intent.id,
+        )
         self.runtime_project_ids.add(project.project.id)
         self._clear_project_log_state(project.project.id)
         LOG.info("dispatched bootstrap project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
@@ -460,7 +472,15 @@ class DispatcherLoop:
             LOG.exception("failed to submit explore task project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
             self._best_effort_release(project.project.id, intent.id, worker.name)
             return False
-        self.futures[future] = RunningTask(project.project.id, "explore", worker.name, cancellation, intent_id=intent.id)
+        self.futures[future] = RunningTask(
+            project.project.id,
+            "explore",
+            worker.name,
+            worker.type,
+            cancellation,
+            time.perf_counter(),
+            intent_id=intent.id,
+        )
         self.runtime_project_ids.add(project.project.id)
         self._clear_project_log_state(project.project.id)
         LOG.info("dispatched explore project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
@@ -480,7 +500,13 @@ class DispatcherLoop:
             if task_type not in worker.task_types:
                 blocked_task_type.append(worker.name)
                 continue
-            if target_type == "miniapp" and worker.type != "claudecode":
+            if not hooks.all_pass(
+                "accept_worker",
+                worker=worker,
+                task_type=task_type,
+                target_type=target_type,
+                project_id=project_id,
+            ):
                 blocked_task_type.append(worker.name)
                 continue
             running = running_counts.get(worker.name, 0)
@@ -641,8 +667,10 @@ class DispatcherLoop:
         done = [future for future in self.futures if future.done()]
         for future in done:
             task = self.futures.pop(future)
+            duration_ms = int((time.perf_counter() - task.started_at) * 1000)
             try:
                 outcome = future.result()
+                self._report_task_run(task, outcome=outcome, duration_ms=duration_ms)
                 if outcome == "cancelled":
                     LOG.info(
                         "task cancelled project=%s task=%s worker=%s",
@@ -699,7 +727,37 @@ class DispatcherLoop:
                         task.open_intent_count,
                     )
             except Exception:
+                self._report_task_run(task, outcome="crashed", duration_ms=duration_ms)
                 LOG.exception("task crashed project=%s task=%s worker=%s", task.project_id, task.task_type, task.worker_name)
+
+    def _report_task_run(self, task: RunningTask, *, outcome: str, duration_ms: int) -> None:
+        response = self.client.report_task_run(
+            project_id=task.project_id,
+            task_type=task.task_type,
+            worker=task.worker_name,
+            worker_type=task.worker_type,
+            outcome=outcome,
+            duration_ms=duration_ms,
+            intent_id=task.intent_id,
+        )
+        if response.ok:
+            LOG.debug(
+                "task run reported project=%s task=%s worker=%s worker_type=%s outcome=%s duration_ms=%s",
+                task.project_id,
+                task.task_type,
+                task.worker_name,
+                task.worker_type,
+                outcome,
+                duration_ms,
+            )
+        else:
+            LOG.debug(
+                "task run report failed project=%s task=%s worker=%s status=%s",
+                task.project_id,
+                task.task_type,
+                task.worker_name,
+                response.status_code,
+            )
 
     def _cleanup_completed_containers(self, summaries: list[ProjectSummary]) -> None:
         for summary in summaries:
@@ -755,12 +813,30 @@ class DispatcherLoop:
 
     def _refresh_runtime_projects(self, summaries: list[ProjectSummary]) -> None:
         active_ids = {summary.id for summary in summaries if summary.status == "active"}
+        newly_stopped = self.runtime_project_ids - active_ids
         self.runtime_project_ids.intersection_update(active_ids)
         inactive_status_by_id = {summary.id: summary.status for summary in summaries if summary.status != "active"}
+        for project_id in newly_stopped:
+            if inactive_status_by_id.get(project_id) == "stopped":
+                self._emit_project_stop_hook(project_id)
         for project_id, status in list(self._inactive_cleanup_done.items()):
             current_status = inactive_status_by_id.get(project_id)
             if current_status != status:
                 self._inactive_cleanup_done.pop(project_id, None)
+
+    def _emit_project_stop_hook(self, project_id: str) -> None:
+        try:
+            project = self.client.get_project(project_id)
+            if project is None:
+                return
+            hooks.emit(
+                "after_project_stop",
+                client=self.client,
+                project=project,
+                config=self.config,
+            )
+        except Exception:
+            LOG.warning("after_project_stop hook failed project=%s", project_id, exc_info=True)
 
     def _cancel_inactive_tasks(self, summaries: list[ProjectSummary]) -> None:
         status_by_project = {summary.id: summary.status for summary in summaries}

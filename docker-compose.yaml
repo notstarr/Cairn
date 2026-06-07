@@ -30,7 +30,7 @@ services:
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - ./dispatch.yaml:/cairn/dispatch.yaml
-      - ./container/AGENTS_miniapp.md:/cairn/AGENTS_miniapp.md:ro
+      - ./plugins:/cairn/plugins:ro
     depends_on:
       cairn-server:
         condition: service_healthy

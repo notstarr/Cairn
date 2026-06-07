@@ -129,6 +129,106 @@ class CairnClient:
             json={"from": from_ids, "description": description, "worker": worker},
         )
 
+    def list_vulns(self, project_id: str) -> list[dict]:
+        result = self._request_json("GET", f"/projects/{project_id}/vulns", json={})
+        if result.ok and isinstance(result.data, list):
+            return result.data
+        return []
+
+    def create_vuln(self, project_id: str, title: str, severity: str, description: str, reported_by: str, evidence: str = "") -> ApiResult:
+        return self._request_json(
+            "POST",
+            f"/projects/{project_id}/vulns",
+            json={"title": title, "severity": severity, "description": description, "evidence": evidence, "reported_by": reported_by},
+        )
+
+    def update_vuln(self, project_id: str, vuln_id: str, **fields: str) -> ApiResult:
+        return self._request_json(
+            "PATCH",
+            f"/projects/{project_id}/vulns/{vuln_id}",
+            json=fields,
+        )
+
+    def list_project_memories(self, project_id: str) -> list[dict]:
+        result = self._request_json("GET", f"/projects/{project_id}/memories")
+        return result.data if result.data else []
+
+    def list_memories(self, scope: str | None = None) -> list[dict]:
+        path = "/memories"
+        if scope:
+            path += f"?scope={scope}"
+        result = self._request_json("GET", path)
+        return result.data if result.data else []
+
+    def create_memory(self, scope: str, content: str, source: str, project_id: str | None = None) -> ApiResult:
+        body: dict[str, Any] = {"scope": scope, "content": content, "source": source}
+        if project_id:
+            body["project_id"] = project_id
+        return self._request_json("POST", "/memories", json=body)
+
+    def report_usage(
+        self,
+        project_id: str,
+        task_type: str,
+        worker: str,
+        intent_id: str | None,
+        input_tokens: int,
+        output_tokens: int,
+        duration_ms: int,
+    ) -> ApiResult:
+        return self._request_json(
+            "POST",
+            f"/projects/{project_id}/usage",
+            json={
+                "task_type": task_type,
+                "worker": worker,
+                "intent_id": intent_id,
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "duration_ms": duration_ms,
+            },
+        )
+
+    def report_actions(
+        self,
+        project_id: str,
+        worker: str,
+        intent_id: str | None,
+        actions: list[dict],
+    ) -> ApiResult:
+        return self._request_json(
+            "POST",
+            f"/projects/{project_id}/actions",
+            json={
+                "worker": worker,
+                "intent_id": intent_id,
+                "actions": actions,
+            },
+        )
+
+    def report_task_run(
+        self,
+        project_id: str,
+        task_type: str,
+        worker: str,
+        worker_type: str,
+        outcome: str,
+        duration_ms: int,
+        intent_id: str | None = None,
+    ) -> ApiResult:
+        return self._request_json(
+            "POST",
+            f"/projects/{project_id}/task-runs",
+            json={
+                "task_type": task_type,
+                "worker": worker,
+                "worker_type": worker_type,
+                "intent_id": intent_id,
+                "outcome": outcome,
+                "duration_ms": duration_ms,
+            },
+        )
+
     def create_intent(self, project_id: str, from_ids: list[str], description: str, creator: str) -> ApiResult:
         return self._request_json(
             "POST",
@@ -136,7 +236,7 @@ class CairnClient:
             json={"from": from_ids, "description": description, "creator": creator, "worker": None},
         )
 
-    def _request_json(self, method: str, path: str, json: dict[str, Any]) -> ApiResult:
+    def _request_json(self, method: str, path: str, json: dict[str, Any] | None = None) -> ApiResult:
         try:
             response = self._session().request(
                 method,

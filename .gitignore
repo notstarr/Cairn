@@ -3,3 +3,7 @@
 __pycache__/
 .playwright-cli/
 datas/output/
+output/
+datas/cairn/*.db
+datas/cairn/*.db-shm
+datas/cairn/*.db-wal

@@ -9,17 +9,20 @@ from cairn.dispatcher.contracts import (
     validate_bootstrap_conclude_payload,
     validate_bootstrap_execute_payload,
 )
-from cairn.dispatcher.prompting import format_hints, load_prompt, render_prompt
+from cairn.dispatcher.prompting import build_rules, format_hints, load_prompt, render_prompt
 from cairn.dispatcher.protocol.client import CairnClient
 from cairn.dispatcher.runtime.cancellation import TaskCancellation
 from cairn.dispatcher.runtime.containers import ContainerManager
 from cairn.dispatcher.runtime.heartbeat import HeartbeatLease
+from cairn.dispatcher import hooks
 from cairn.dispatcher.tasks.common import (
+    LiveActionReporter,
     best_effort_release,
     cancel_reason,
     did_timeout,
     project_allows_conclude_fallback,
     preview,
+    report_task_usage,
     run_healthcheck,
     run_worker_process,
     setup_container_agents,
@@ -48,7 +51,14 @@ def run_bootstrap_task(
     lease.start()
     try:
         container_name = container_manager.ensure_running(project.project.id)
-        setup_container_agents(container_manager, container_name, project.project.target_type)
+        setup_container_agents(
+            container_manager,
+            container_name,
+            project.project.target_type,
+            client=client,
+            worker=worker,
+            project_id=project.project.id,
+        )
 
         LOG.info(
             "starting container exec project=%s intent=%s worker=%s phase=bootstrap_healthcheck timeout=%ss",
@@ -101,7 +111,7 @@ def run_bootstrap_task(
 
         prompt = render_prompt(
             load_prompt(config.runtime.prompt_group, "bootstrap.md"),
-            _bootstrap_prompt_replacements(project),
+            _bootstrap_prompt_replacements(project, config, phase="bootstrap"),
         )
 
         session = driver.prepare_session()
@@ -117,9 +127,18 @@ def run_bootstrap_task(
             timeout_seconds=config.tasks.bootstrap.timeout,
             lease=lease,
             cancellation=cancellation,
+            live_action_reporter=LiveActionReporter(
+                client=client,
+                driver=driver,
+                project_id=project.project.id,
+                task_type="bootstrap",
+                worker_name=worker.name,
+                intent_id=intent.id,
+            ),
         )
         execute_ms = int((time.perf_counter() - execute_started) * 1000)
         session = driver.extract_session(session, first.stdout, first.stderr)
+        report_task_usage(client, driver, project.project.id, "bootstrap", worker.name, intent.id, first, execute_ms)
         cancelled = cancel_reason(first, cancellation)
         if cancelled is not None:
             LOG.info(
@@ -184,16 +203,31 @@ def run_bootstrap_task(
                 )
                 best_effort_release(client, project.project.id, intent.id, worker.name)
                 return "rejected"
+            if kind == "fact":
+                return write_conclude_result(
+                    client,
+                    project.project.id,
+                    intent.id,
+                    worker.name,
+                    data["fact_description"],
+                    source="bootstrap",
+                    phase_ms=execute_ms,
+                    total_ms=int((time.perf_counter() - task_started) * 1000),
+                    config=config,
+                    vulns=data.get("vulns", []),
+                )
             return _write_bootstrap_complete_result(
                 client,
-                project.project.id,
+                project,
                 intent.id,
-                worker.name,
+                worker,
                 data["fact_description"],
                 data["complete_description"],
                 source="bootstrap",
                 phase_ms=execute_ms,
                 total_ms=int((time.perf_counter() - task_started) * 1000),
+                config=config,
+                vulns=data.get("vulns", []),
             )
         if did_timeout(first):
             LOG.warning(
@@ -206,7 +240,7 @@ def run_bootstrap_task(
                 preview(first.stdout),
                 preview(first.stderr),
             )
-            return _try_conclude_fallback(
+            fallback_outcome = _try_conclude_fallback(
                 config,
                 client,
                 container_manager,
@@ -218,6 +252,20 @@ def run_bootstrap_task(
                 lease,
                 cancellation,
             )
+            if fallback_outcome == "failed":
+                return _write_bootstrap_timeout_progress(
+                    client,
+                    driver,
+                    project,
+                    intent.id,
+                    worker,
+                    first.stdout,
+                    first.stderr,
+                    phase_ms=execute_ms,
+                    total_ms=int((time.perf_counter() - task_started) * 1000),
+                    config=config,
+                )
+            return fallback_outcome
         LOG.warning(
             "bootstrap command failed project=%s intent=%s worker=%s code=%s execute_ms=%s total_ms=%s stdout_preview=%s stderr_preview=%s",
             project.project.id,
@@ -295,7 +343,7 @@ def _try_conclude_fallback(
 
     prompt = render_prompt(
         load_prompt(config.runtime.prompt_group, "bootstrap_conclude.md"),
-        _bootstrap_prompt_replacements(project),
+        _bootstrap_prompt_replacements(project, config, phase="bootstrap"),
     )
     conclude_argv = driver.build_conclude(worker, prompt, session)
     LOG.info("starting bootstrap conclude fallback project=%s intent=%s worker=%s", project.project.id, intent.id, worker.name)
@@ -309,8 +357,17 @@ def _try_conclude_fallback(
         timeout_seconds=config.tasks.bootstrap.conclude_timeout,
         lease=lease,
         cancellation=cancellation,
+        live_action_reporter=LiveActionReporter(
+            client=client,
+            driver=driver,
+            project_id=project.project.id,
+            task_type="bootstrap_conclude",
+            worker_name=worker.name,
+            intent_id=intent.id,
+        ),
     )
     conclude_ms = int((time.perf_counter() - conclude_started) * 1000)
+    report_task_usage(client, driver, project.project.id, "bootstrap_conclude", worker.name, intent.id, result, conclude_ms)
     cancelled = cancel_reason(result, cancellation)
     if cancelled is not None:
         LOG.info(
@@ -352,7 +409,7 @@ def _try_conclude_fallback(
                 worker.name,
                 preview(str(conclude_data.get("complete"))),
             )
-        kind, fact_description = validate_bootstrap_conclude_payload(payload)
+        kind, fact_description, vulns = validate_bootstrap_conclude_payload(payload)
     except Exception as exc:
         LOG.warning(
             "bootstrap conclude parse failed project=%s intent=%s worker=%s error=%s conclude_ms=%s stdout_preview=%s stderr_preview=%s",
@@ -385,10 +442,12 @@ def _try_conclude_fallback(
         fact_description,
         source="bootstrap_conclude",
         phase_ms=conclude_ms,
+        config=config,
+        vulns=vulns,
     )
 
 
-def _bootstrap_prompt_replacements(project: ProjectDetail) -> dict[str, str]:
+def _bootstrap_prompt_replacements(project: ProjectDetail, config, phase: str = "bootstrap") -> dict[str, str]:
     facts = {fact.id: fact.description for fact in project.facts}
     hints = [
         {
@@ -403,21 +462,80 @@ def _bootstrap_prompt_replacements(project: ProjectDetail) -> dict[str, str]:
         "origin": facts.get("origin", ""),
         "goal": facts.get("goal", ""),
         "hints": format_hints(hints),
+        "rules": build_rules(config.runtime.prompt_group, phase),
     }
+
+
+def _write_bootstrap_timeout_progress(
+    client: CairnClient,
+    driver,
+    project: ProjectDetail,
+    intent_id: str,
+    worker: WorkerConfig,
+    stdout: str,
+    stderr: str,
+    *,
+    phase_ms: int,
+    total_ms: int,
+    config: DispatchConfig,
+) -> str:
+    actions = driver.extract_actions(stdout, stderr)
+    if not actions:
+        best_effort_release(client, project.project.id, intent_id, worker.name)
+        return "failed"
+    tool_counts: dict[str, int] = {}
+    for action in actions:
+        tool = str(getattr(action, "tool", "") or "unknown")
+        tool_counts[tool] = tool_counts.get(tool, 0) + 1
+    counts = "、".join(f"{tool} {count} 次" for tool, count in sorted(tool_counts.items()))
+    recent = []
+    for action in actions[-5:]:
+        tool = str(getattr(action, "tool", "") or "unknown")
+        tool_input = str(getattr(action, "input", "") or "").replace("\n", " ").strip()
+        tool_output = str(getattr(action, "output", "") or "").replace("\n", " ").strip()
+        if len(tool_input) > 120:
+            tool_input = tool_input[:117] + "..."
+        if len(tool_output) > 160:
+            tool_output = tool_output[:157] + "..."
+        if tool_output:
+            recent.append(f"{tool}: 输入 {tool_input}; 输出 {tool_output}")
+        else:
+            recent.append(f"{tool}: 输入 {tool_input}")
+    fact_description = (
+        f"Bootstrap 阶段由 {worker.name} 执行初始侦察但达到时间上限，已记录 {len(actions)} 次工具调用"
+        f"（{counts}）。最近确认的操作结果：" + "；".join(recent)
+        + "。该事实用于结束初始引导并转入后续探索；详细请求和响应见操作记录。"
+    )
+    return write_conclude_result(
+        client,
+        project.project.id,
+        intent_id,
+        worker.name,
+        fact_description,
+        source="bootstrap_timeout",
+        phase_ms=phase_ms,
+        total_ms=total_ms,
+        config=config,
+        vulns=[],
+    )
 
 
 def _write_bootstrap_complete_result(
     client: CairnClient,
-    project_id: str,
+    project: ProjectDetail,
     intent_id: str,
-    worker_name: str,
+    worker: WorkerConfig,
     fact_description: str,
     complete_description: str,
     *,
     source: str,
     phase_ms: int,
     total_ms: int | None = None,
+    config: DispatchConfig | None = None,
+    vulns: list[dict[str, str]] | None = None,
 ) -> str:
+    project_id = project.project.id
+    worker_name = worker.name
     conclude = write_conclude_result_with_fact_id(
         client,
         project_id,
@@ -427,6 +545,8 @@ def _write_bootstrap_complete_result(
         source=source,
         phase_ms=phase_ms,
         total_ms=total_ms,
+        config=config,
+        vulns=vulns,
     )
     if conclude.status != "success":
         return "failed"
@@ -485,4 +605,22 @@ def _write_bootstrap_complete_result(
             phase_ms,
             total_ms,
         )
+    _auto_report_vulns_emit_hook(client, project, complete_description, worker, config)
     return "success"
+
+
+def _auto_report_vulns_emit_hook(
+    client: CairnClient,
+    project: ProjectDetail,
+    description: str,
+    worker: WorkerConfig,
+    config: DispatchConfig | None,
+) -> None:
+    hooks.emit(
+        "after_project_complete",
+        client=client,
+        project=project,
+        description=description,
+        worker=worker,
+        config=config,
+    )

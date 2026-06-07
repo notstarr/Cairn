@@ -5,17 +5,19 @@ import time
 
 from cairn.dispatcher.config import DispatchConfig, WorkerConfig
 from cairn.dispatcher.contracts import parse_json_output, validate_explore_payload
-from cairn.dispatcher.prompting import load_prompt, render_prompt
+from cairn.dispatcher.prompting import build_rules, load_prompt, render_prompt
 from cairn.dispatcher.protocol.client import CairnClient
 from cairn.dispatcher.runtime.cancellation import TaskCancellation
 from cairn.dispatcher.runtime.containers import ContainerManager
 from cairn.dispatcher.runtime.heartbeat import HeartbeatLease
 from cairn.dispatcher.tasks.common import (
+    LiveActionReporter,
     best_effort_release,
     cancel_reason,
     did_timeout,
     project_allows_conclude_fallback,
     preview,
+    report_task_usage,
     run_healthcheck,
     run_worker_process,
     setup_container_agents,
@@ -45,7 +47,14 @@ def run_explore_task(
     lease.start()
     try:
         container_name = container_manager.ensure_running(project.project.id)
-        setup_container_agents(container_manager, container_name, project.project.target_type)
+        setup_container_agents(
+            container_manager,
+            container_name,
+            project.project.target_type,
+            client=client,
+            worker=worker,
+            project_id=project.project.id,
+        )
 
         LOG.info(
             "starting container exec project=%s intent=%s worker=%s phase=explore_healthcheck timeout=%ss",
@@ -107,6 +116,7 @@ def run_explore_task(
                 ),
                 "intent_id": intent.id,
                 "intent_description": intent.description,
+                "rules": build_rules(config.runtime.prompt_group, "explore"),
             },
         )
 
@@ -123,9 +133,18 @@ def run_explore_task(
             timeout_seconds=config.tasks.explore.timeout,
             lease=lease,
             cancellation=cancellation,
+            live_action_reporter=LiveActionReporter(
+                client=client,
+                driver=driver,
+                project_id=project.project.id,
+                task_type="explore",
+                worker_name=worker.name,
+                intent_id=intent.id,
+            ),
         )
         execute_ms = int((time.perf_counter() - execute_started) * 1000)
         session = driver.extract_session(session, first.stdout, first.stderr)
+        report_task_usage(client, driver, project.project.id, "explore", worker.name, intent.id, first, execute_ms)
         cancelled = cancel_reason(first, cancellation)
         if cancelled is not None:
             LOG.info(
@@ -153,7 +172,7 @@ def run_explore_task(
             try:
                 model_output = driver.extract_response_text(first.stdout, first.stderr)
                 payload = parse_json_output(model_output)
-                kind, description = validate_explore_payload(payload)
+                kind, description, vulns = validate_explore_payload(payload)
             except Exception as exc:
                 LOG.warning(
                     "explore parse failed project=%s intent=%s worker=%s error=%s execute_ms=%s total_ms=%s stdout_preview=%s stderr_preview=%s",
@@ -200,6 +219,8 @@ def run_explore_task(
                 source="explore_execute",
                 phase_ms=execute_ms,
                 total_ms=int((time.perf_counter() - task_started) * 1000),
+                config=config,
+                vulns=vulns,
             )
         if did_timeout(first):
             LOG.warning(
@@ -307,6 +328,7 @@ def _try_conclude_fallback(
             ),
             "intent_id": intent.id,
             "intent_description": intent.description,
+            "rules": build_rules(config.runtime.prompt_group, "explore_conclude"),
         },
     )
     conclude_argv = driver.build_conclude(worker, prompt, session)
@@ -321,8 +343,17 @@ def _try_conclude_fallback(
         timeout_seconds=config.tasks.explore.conclude_timeout,
         lease=lease,
         cancellation=cancellation,
+        live_action_reporter=LiveActionReporter(
+            client=client,
+            driver=driver,
+            project_id=project_id,
+            task_type="explore_conclude",
+            worker_name=worker.name,
+            intent_id=intent.id,
+        ),
     )
     conclude_ms = int((time.perf_counter() - conclude_started) * 1000)
+    report_task_usage(client, driver, project_id, "explore_conclude", worker.name, intent.id, result, conclude_ms)
     cancelled = cancel_reason(result, cancellation)
     if cancelled is not None:
         LOG.info(
@@ -355,7 +386,7 @@ def _try_conclude_fallback(
     try:
         model_output = driver.extract_response_text(result.stdout, result.stderr)
         payload = parse_json_output(model_output)
-        kind, description = validate_explore_payload(payload)
+        kind, description, vulns = validate_explore_payload(payload)
     except Exception as exc:
         LOG.warning(
             "conclude parse failed project=%s intent=%s worker=%s error=%s conclude_ms=%s stdout_preview=%s stderr_preview=%s",
@@ -388,5 +419,7 @@ def _try_conclude_fallback(
         description,
         source="explore_conclude",
         phase_ms=conclude_ms,
+        config=config,
+        vulns=vulns,
     )
 

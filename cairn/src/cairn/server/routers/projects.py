@@ -104,6 +104,15 @@ def create_project(body: CreateProjectRequest):
                 )
                 hints.append(Hint(id=hid, content=h.content, creator=h.creator, created_at=now))
 
+        if body.memory_ids:
+            for mid in body.memory_ids:
+                mem = conn.execute("SELECT id FROM memories WHERE id = ? AND enabled = 1", (mid,)).fetchone()
+                if mem:
+                    conn.execute(
+                        "INSERT OR IGNORE INTO project_memory_loads (project_id, memory_id) VALUES (?, ?)",
+                        (pid, mid),
+                    )
+
         return ProjectDetail(
             project=ProjectMeta(id=pid, title=body.title, target_type=body.target_type, status="active", created_at=now, reason=None, preferred_worker=body.preferred_worker),
             facts=[

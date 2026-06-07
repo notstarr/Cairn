@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "first": {
+      "type": "sse",
+      "url": "http://host.docker.internal:8889/sse"
+    }
+  }
+}

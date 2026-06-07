@@ -1,0 +1,6 @@
+FROM ghcr.io/oritera/cairn-worker-container:latest
+
+USER kali
+RUN sudo npm install -g opencode-ai@1.16.0
+
+WORKDIR /home/kali/workspace

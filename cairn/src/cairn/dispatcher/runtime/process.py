@@ -34,6 +34,7 @@ class ManagedProcess:
         self._reader: threading.Thread | None = None
         self._stdout: list[str] = []
         self._stderr: list[str] = []
+        self._stream_lock = threading.Lock()
         self._returncode: int | None = None
         self._timed_out = False
         self._cancel_reason: str | None = None
@@ -69,12 +70,27 @@ class ManagedProcess:
             self._stderr.append(self._read_error)
         return ProcessResult(
             returncode=self._returncode if self._returncode is not None else 1,
-            stdout="".join(self._stdout),
-            stderr="".join(self._stderr),
+            stdout=self._stdout_text(),
+            stderr=self._stderr_text(),
             timed_out=self._timed_out,
             cancelled=self._cancel_reason is not None,
             cancel_reason=self._cancel_reason,
         )
+
+    def wait(self, timeout: float | None) -> bool:
+        return self._done.wait(timeout)
+
+    def read_since(self, stdout_offset: int, stderr_offset: int) -> tuple[str, str, int, int]:
+        with self._stream_lock:
+            stdout_now = self._stdout_text_unlocked()
+            stderr_now = self._stderr_text_unlocked()
+        if stdout_offset < 0:
+            stdout_offset = 0
+        if stderr_offset < 0:
+            stderr_offset = 0
+        new_stdout = stdout_now[stdout_offset:]
+        new_stderr = stderr_now[stderr_offset:]
+        return new_stdout, new_stderr, len(stdout_now), len(stderr_now)
 
     def kill(self) -> None:
         if self._exec_id is None:
@@ -111,9 +127,11 @@ class ManagedProcess:
             for chunk in stream:
                 stdout, stderr = self._split_chunk(chunk)
                 if stdout:
-                    self._stdout.append(stdout)
+                    with self._stream_lock:
+                        self._stdout.append(stdout)
                 if stderr:
-                    self._stderr.append(stderr)
+                    with self._stream_lock:
+                        self._stderr.append(stderr)
         except DockerException as exc:
             self._read_error = str(exc)
         finally:
@@ -155,6 +173,14 @@ class ManagedProcess:
     def _kill_pid(self, pid: int) -> None:
         last_error: str | None = None
         for command in (
+            ["kill", "-KILL", f"-{pid}"],
+            ["/bin/sh", "-lc", f"kill -KILL -{pid} 2>/dev/null || true"],
+            ["sh", "-lc", f"kill -KILL -{pid} 2>/dev/null || true"],
+            [
+                "/bin/sh",
+                "-lc",
+                f"for c in $(cat /proc/{pid}/task/{pid}/children 2>/dev/null); do kill -KILL $c 2>/dev/null || true; done; kill -KILL {pid} 2>/dev/null || true",
+            ],
             ["kill", "-KILL", str(pid)],
             ["/bin/sh", "-lc", f"kill -KILL {pid}"],
             ["sh", "-lc", f"kill -KILL {pid}"],
@@ -185,3 +211,17 @@ class ManagedProcess:
         if isinstance(chunk, bytes):
             return chunk.decode("utf-8", errors="replace")
         return chunk
+
+    def _stdout_text(self) -> str:
+        with self._stream_lock:
+            return self._stdout_text_unlocked()
+
+    def _stderr_text(self) -> str:
+        with self._stream_lock:
+            return self._stderr_text_unlocked()
+
+    def _stdout_text_unlocked(self) -> str:
+        return "".join(self._stdout)
+
+    def _stderr_text_unlocked(self) -> str:
+        return "".join(self._stderr)

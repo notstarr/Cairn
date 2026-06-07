@@ -10,7 +10,9 @@ class RunningTask:
     project_id: str
     task_type: str
     worker_name: str
+    worker_type: str
     cancellation: TaskCancellation
+    started_at: float
     intent_id: str | None = None
     fact_count: int | None = None
     hint_count: int | None = None

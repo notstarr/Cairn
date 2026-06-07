@@ -4,7 +4,7 @@ import abc
 import re
 import shlex
 import uuid
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from cairn.dispatcher.config import WorkerConfig
 
@@ -13,6 +13,15 @@ from cairn.dispatcher.config import WorkerConfig
 class DriverResult:
     argv: list[str]
     session: str | None = None
+
+
+@dataclass
+class ActionRecord:
+    tool: str
+    input: str = ""
+    output: str = ""
+    exit_code: int | None = None
+    _tool_id: str = ""
 
 
 class WorkerDriver(abc.ABC):
@@ -47,6 +56,14 @@ class WorkerDriver(abc.ABC):
 
     def extract_response_text(self, stdout: str, stderr: str) -> str:
         return stdout
+
+    def extract_usage(self, stdout: str, stderr: str) -> tuple[int, int]:
+        """Return (input_tokens, output_tokens) from worker output. Override in subclasses."""
+        return 0, 0
+
+    def extract_actions(self, stdout: str, stderr: str) -> list[ActionRecord]:
+        """Return list of tool actions from worker output. Override in subclasses."""
+        return []
 
 
 class SeedSessionDriver(WorkerDriver):

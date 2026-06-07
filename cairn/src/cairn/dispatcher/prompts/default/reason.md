@@ -37,6 +37,8 @@ If Goal has not been satisfied and no new intent should currently be proposed, r
 - Each Intent should be a high-value exploration direction. It does not need to be overly detailed. Focus on the core insight and a clear direction. Do not be too broad, do not output redundant details that do not help advance Goal, and do not be overly specific. The main requirement is that each intent is an independent, clearly defined, high-value direction.
 - An Intent may originate from multiple facts.
 - Different intents should cover different exploration dimensions and avoid duplication or heavy overlap.
+- Use `Confirmed Vulns` as verified constraints/evidence. Do not treat unreviewed findings as confirmed premises.
+{rules}
 
 ## Context
 ### Graph
@@ -53,3 +55,6 @@ If Goal has not been satisfied and no new intent should currently be proposed, r
 ```
 {open_intents}
 ```
+
+### Confirmed Vulns
+{confirmed_vulns}

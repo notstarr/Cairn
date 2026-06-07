@@ -12,13 +12,15 @@
 server: "http://cairn-server:8000"
 
 common_env: {}
+  # 注意：Node.js (PI worker) 不支持 socks5h:// 代理
+  # 如需代理，改用 HTTP 代理或仅在 prompt 层约束 agent 使用 proxychains4
 
 runtime:
   interval: 3
-  max_workers: 8
-  max_running_projects: 3
-  max_project_workers: 4
-  healthcheck_timeout: 60
+  max_workers: 4
+  max_running_projects: 4
+  max_project_workers: 2
+  healthcheck_timeout: 25
   prompt_group: "default"
 
 tasks:
@@ -27,48 +29,127 @@ tasks:
     conclude_timeout: 90
   reason:
     timeout: 300
-    max_intents: 2
+    max_intents: 3
   explore:
     # 小程序测试可能需要更多时间（等待抓包、遍历页面）
-    timeout: 600
-    conclude_timeout: 120
+    timeout: 540
+    conclude_timeout: 210
 
 container:
-  image: "ghcr.io/oritera/cairn-worker-container:latest"
+  image: "cairn-worker-container:opencode-ai"
   network_mode: "host"
   completed_action: "stop"
 
 workers:
-  - name: "deepseek-v4-pro"
-    type: "pi"
-    task_types: [bootstrap, reason, explore]
-    max_running: 2
-    priority: 0
-    env:
-      PI_MODEL: "deepseek-v4-pro"
-      PI_BASE_URL: "https://api.openai.com/v1"
-      PI_API_KEY: "sk-your-api-key-here"
-      PI_PROVIDER_API: "openai-completions"
-      PI_MODEL_CONTEXT_WINDOW: "65536"
-
-  - name: "mimo-v2.5"
+  - name: "magic-claude-sonnet-4.6"
     type: "pi"
     task_types: [bootstrap, reason, explore]
     max_running: 2
     priority: 1
     env:
-      PI_MODEL: "mimo-v2.5"
-      PI_BASE_URL: "https://api.your-provider.com/v1"
+      PI_MODEL: "anthropic.claude-sonnet-4-6"
+      PI_BASE_URL: "https://your-api-provider.example.com/v1"
       PI_API_KEY: "sk-your-api-key-here"
       PI_PROVIDER_API: "openai-completions"
-      PI_MODEL_CONTEXT_WINDOW: "65536"
+      PI_MODEL_CONTEXT_WINDOW: "200000"
 
-  - name: "mimo-claude"
-    type: "claudecode"
+  - name: "deepseek-v4-pro"
+    type: "pi"
     task_types: [bootstrap, reason, explore]
     max_running: 2
-    priority: 0
+    priority: 1
     env:
-      ANTHROPIC_BASE_URL: "https://api.your-provider.com/anthropic"
-      ANTHROPIC_AUTH_TOKEN: "sk-your-api-key-here"
-      ANTHROPIC_MODEL: "mimo-v2.5"
+      PI_MODEL: "deepseek-v4-pro"
+      PI_BASE_URL: "https://your-api-provider.example.com/v1"
+      PI_API_KEY: "sk-your-api-key-here"
+      PI_PROVIDER_API: "openai-completions"
+      PI_MODEL_CONTEXT_WINDOW: "200000"
+
+  # - name: "mimo-v2.5-pro"
+  #   type: "pi"
+  #   task_types: [bootstrap, reason, explore]
+  #   max_running: 1
+  #   priority: 1
+  #   env:
+  #     PI_MODEL: "mimo-v2.5-pro"
+  #     PI_BASE_URL: "https://your-api-provider.example.com/v1"
+  #     PI_API_KEY: "sk-your-api-key-here"
+  #     PI_PROVIDER_API: "openai-completions"
+  #     PI_MODEL_CONTEXT_WINDOW: "65536"
+
+  # - name: "mimo-claude"
+  #   type: "claudecode"
+  #   task_types: [bootstrap, reason, explore]
+  #   max_running: 1
+  #   priority: 0
+  #   env:
+  #     ANTHROPIC_BASE_URL: "https://your-api-provider.example.com/anthropic"
+  #     ANTHROPIC_AUTH_TOKEN: "sk-your-api-key-here"
+  #     ANTHROPIC_MODEL: "mimo-v2.5-pro"
+
+  - name: "opencode-sonnet4.6"
+    type: "opencode_ai"
+    task_types: [bootstrap, reason, explore]
+    max_running: 2
+    priority: 1
+    env:
+      OPENCODE_BASE_URL: "https://your-api-provider.example.com/v1"
+      OPENCODE_API_KEY: "sk-your-api-key-here"
+      OPENCODE_MODEL: "anthropic.claude-sonnet-4-6"
+      OPENCODE_CONTEXT_WINDOW: "200000"
+      OPENCODE_OUTPUT_TOKENS: "50000"
+
+  - name: "opencode-deepseek-v4-pro"
+    type: "opencode_ai"
+    task_types: [bootstrap, reason, explore]
+    max_running: 2
+    priority: 1
+    env:
+      OPENCODE_BASE_URL: "https://your-api-provider.example.com/v1"
+      OPENCODE_API_KEY: "sk-your-api-key-here"
+      OPENCODE_MODEL: "deepseek-v4-pro"
+      OPENCODE_CONTEXT_WINDOW: "200000"
+      OPENCODE_OUTPUT_TOKENS: "50000"
+
+  # - name: "mimo-claude-2"
+  #   type: "claudecode"
+  #   task_types: [bootstrap, reason, explore]
+  #   max_running: 1
+  #   priority: 0
+  #   env:
+  #     ANTHROPIC_BASE_URL: "https://your-api-provider.example.com/anthropic"
+  #     ANTHROPIC_AUTH_TOKEN: "sk-your-api-key-here"
+  #     ANTHROPIC_MODEL: "mimo-v2.5-pro"
+
+  # - name: "gpt-5.3-codex"
+  #   type: "pi"
+  #   task_types: [bootstrap, reason, explore]
+  #   max_running: 1
+  #   priority: 1
+  #   env:
+  #     PI_MODEL: "gpt-5.3-codex"
+  #     PI_BASE_URL: "https://your-api-provider.example.com/v1"
+  #     PI_API_KEY: "sk-your-api-key-here"
+  #     PI_PROVIDER_API: "openai-completions"
+  #     PI_MODEL_CONTEXT_WINDOW: "200000"
+
+  # 小程序专用 worker（由 plugins/miniapp 提供，注入 First MCP + 小程序 AGENTS.md）
+  # - name: "mimo-claude-miniapp"
+  #   type: "miniapp"
+  #   task_types: [bootstrap, explore]
+  #   max_running: 1
+  #   priority: 0
+  #   env:
+  #     ANTHROPIC_BASE_URL: "https://your-api-provider.example.com/anthropic"
+  #     ANTHROPIC_AUTH_TOKEN: "sk-your-api-key-here"
+  #     ANTHROPIC_MODEL: "mimo-v2.5-pro"
+
+  # - name: "mimo-claude-miniapp-2"
+  #   type: "miniapp"
+  #   task_types: [bootstrap, explore]
+  #   max_running: 1
+  #   priority: 0
+  #   env:
+  #     ANTHROPIC_BASE_URL: "https://your-api-provider.example.com/anthropic"
+  #     ANTHROPIC_AUTH_TOKEN: "sk-your-api-key-here"
+  #     ANTHROPIC_MODEL: "mimo-v2.5-pro"
